@@ -353,6 +353,7 @@
   .rac-calc tr.tot td { border-top: 1px solid var(--border); padding-top: 4px; color: var(--ink); }
   .revenu-field { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
   .revenu-field .money input { padding-left: 78px; }
+  .rac:empty + .hint { top: 16px; }   /* pas de bandeau : le message remonte */
   .hint { top: 80px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 999px; padding: 8px 16px; font-size: 13.5px; font-weight: 700; box-shadow: var(--shadow); white-space: nowrap; }
   .tooltip { position: absolute; pointer-events: none; z-index: 20; background: var(--surface); border-radius: 14px; padding: 10px 12px; border-left: 5px solid var(--sun);
              box-shadow: var(--shadow); font-size: 13.5px; max-width: 270px; opacity: 0; transition: opacity .08s; }
@@ -722,7 +723,7 @@ function renderRac() {
   const on = rac(), r = eur(state.revenu);
   $("rac-banner").innerHTML = on
     ? `<div class="rac-box"><span class="big">Prix affiché = <em>reste à charge</em> pour la famille</span></div>`
-    : `<div class="rac-box full"><span class="big">Prix affiché = <em>prix complet</em> par mois</span></div>`;
+    : "";   // sans revenus indiqués : pas de bandeau
   $("rac-note").innerHTML = `<p class="rac-note${on ? "" : " full"}">${on
     ? `Les montants sont des <b>restes à charge pour la famille</b> : prix de l'EHPAD moins 90&nbsp;% des revenus du résident (${r}/mois${state.tranche ? ", milieu de la tranche choisie" : ""}).`
     : `Les montants sont des <b>prix complets</b> par mois, avant aides.`}</p>`;
