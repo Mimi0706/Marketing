@@ -99,7 +99,43 @@
   .linkbtn { border: 0; background: none; padding: 0; color: var(--rasp); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
   .step-done { color: var(--good, #0a7a32); font-weight: 700; }
   .finder .card { max-width: 760px; margin: 0 auto; }
-  .finder .card.card-a { max-width: none; }   /* version A du test : 3 filtres côte à côte */
+  /* ---------- Version C du test : une question par écran ---------- */
+  .card-c { padding-top: 18px; }
+  .c-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+  .c-back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--ink); font-weight: 700; font-size: 15px; cursor: pointer; padding: 6px 8px 6px 0; }
+  .c-back:hover { color: var(--rasp); }
+  .c-step { margin-left: auto; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .c-bar { height: 8px; border-radius: 99px; background: var(--cream); overflow: hidden; margin: 6px 0 22px; }
+  .c-bar span { display: block; height: 100%; width: 25%; background: linear-gradient(90deg, var(--rasp), var(--orange)); border-radius: 99px; transition: width .35s ease; }
+  .c-q { animation: stepIn .35s ease; }
+  .c-title { margin: 0 0 8px; font-size: clamp(22px, 3.2vw, 30px); font-weight: 800; color: var(--ink); line-height: 1.2; outline: none; }
+  .card .c-title::before { display: none; }
+  .c-sub { margin: 0 0 18px; color: var(--text-2); font-size: 16px; }
+  .c-q[data-q="1"] .c-title { margin-bottom: 20px; }
+  .c-opts { display: grid; gap: 12px; }
+  .c-opts-4 { grid-template-columns: repeat(4, 1fr); }
+  .c-opts-col { grid-template-columns: 1fr; }
+  .c-opt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 120px; padding: 16px 12px; border-radius: 20px;
+           border: 3px solid var(--border); background: var(--surface-2); color: var(--ink); font: 800 18px "Open Sans", system-ui, sans-serif; cursor: pointer;
+           transition: border-color .15s, transform .15s, background .15s; }
+  .c-opt:hover { border-color: var(--rasp); transform: translateY(-2px); background: var(--surface); }
+  .c-opt.on { border-color: var(--ink); background: var(--surface); }
+  .c-emo { font-size: 38px; line-height: 1; }
+  .c-row { flex-direction: row; justify-content: flex-start; min-height: 60px; padding: 12px 18px; font-size: 17px; text-align: left; gap: 14px; }
+  .c-muted { color: var(--text-2); font-weight: 700; }
+  .c-check { width: 26px; height: 26px; border-radius: 8px; border: 3px solid var(--rasp); flex: none; display: grid; place-items: center; }
+  .c-need[aria-pressed="true"] { border-color: var(--rasp); background: color-mix(in srgb, var(--rasp) 9%, var(--surface)); }
+  .c-need[aria-pressed="true"] .c-check { background: var(--rasp); }
+  .c-need[aria-pressed="true"] .c-check::after { content: ""; width: 7px; height: 12px; border: solid #fff; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
+  .c-field .c-input { height: 58px; font-size: 18px; border-width: 3px; }
+  .c-dist { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .c-dist-k { font-weight: 700; color: var(--text-2); margin-right: 4px; }
+  .c-chip { border: 3px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 16px; cursor: pointer; }
+  .c-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .c-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 22px; margin-top: 24px; }
+  .c-actions .go:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+  .c-hint { color: var(--muted); font-size: 14.5px; }
+  @media (max-width: 700px) { .c-opts-4 { grid-template-columns: 1fr 1fr; } .c-opt { min-height: 104px; font-size: 16.5px; } .c-row { min-height: 56px; } .c-actions .go { width: 100%; } }
   .grid.stacked { grid-template-columns: 1fr; gap: 14px; counter-reset: etape; }
   .grid.stacked .block { position: relative; padding-left: 64px; counter-increment: etape; }
   .grid.stacked .block::before { content: counter(etape); position: absolute; left: 16px; top: 16px; width: 34px; height: 34px; border-radius: 50%;
@@ -264,62 +300,70 @@
       </div>
     </form>
 
-    <!-- Test A/B : version A = ancienne page d'accueil (3 filtres côte à côte) -->
-    <form class="card card-a" id="finder-a" novalidate hidden>
-      <h2>Quel EHPAD pour votre proche ?</h2>
-      <div class="grid">
-        <div class="block">
-          <h3><span class="ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>Localisation souhaitée</h3>
-          <div class="field">
-            <label class="sr-only" for="ville-a">Ville ou code postal</label>
-            <input class="input" id="ville-a" type="text" placeholder="Ville ou code postal" autocomplete="off" spellcheck="false">
-            <ul class="ac" id="ville-a-list" hidden></ul>
-          </div>
-          <div class="radius">
-            <div class="radius-head"><label for="rayon-a">Périmètre autour de la ville</label><output id="rayon-a-out" for="rayon-a">20 km</output></div>
-            <input type="range" id="rayon-a" min="5" max="100" step="5" value="20">
-            <div class="ticks" aria-hidden="true"><span>5 km</span><span>50 km</span><span>100 km</span></div>
-          </div>
-          <p class="hint">Laissez la ville vide pour chercher dans toute la France.</p>
-          <p class="err" id="ville-a-err" role="alert" hidden>Ville introuvable : vérifiez l'orthographe ou essayez le code postal.</p>
-        </div>
-        <fieldset class="block" style="border:0;margin:0;min-width:0">
-          <legend class="sr-only">Budget par mois</legend>
-          <h3 aria-hidden="true"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 7a7 7 0 1 0 0 10"/><path d="M4 10h9M4 14h9"/></svg></span>Budget par mois</h3>
-          <div class="range-row">
-            <label class="money"><span>Min</span><input id="pmin-a" type="number" inputmode="numeric" min="0" step="100" autocomplete="off" aria-label="Budget minimum par mois en euros" aria-describedby="price-a-err"><span class="unit">€</span></label>
-            <span class="dash" aria-hidden="true">–</span>
-            <label class="money"><span>Max</span><input id="pmax-a" type="number" inputmode="numeric" min="0" step="100" autocomplete="off" aria-label="Budget maximum par mois en euros" aria-describedby="price-a-err"><span class="unit">€</span></label>
-          </div>
-          <div class="presets" id="presets-a" aria-label="Budgets courants">
-            <button type="button" data-min="" data-max="2000">Moins de 2 000 €</button>
-            <button type="button" data-min="2000" data-max="2500">2 000 – 2 500 €</button>
-            <button type="button" data-min="2500" data-max="3000">2 500 – 3 000 €</button>
-          </div>
-          <p class="err" id="price-a-err" role="alert" hidden>Le minimum doit être inférieur au maximum.</p>
-          <p class="hint">Prix estimé : chambre seule + tarif dépendance, sur 30 jours.</p>
-        </fieldset>
-        <fieldset class="block" style="border:0;margin:0;min-width:0">
-          <legend class="sr-only">Évaluation de la qualité par la HAS</legend>
-          <h3 aria-hidden="true"><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>Évaluation HAS</h3>
-          <div class="opts">
-            <label class="opt"><input type="radio" name="has-a" value="" checked><span><b>Toutes les évaluations</b><small>y compris les EHPAD pas encore évalués</small></span>
-              <span class="lvls" aria-hidden="true"><span class="lvl lvl-A">A</span><span class="lvl lvl-B">B</span><span class="lvl lvl-C">C</span><span class="lvl lvl-D">D</span></span></label>
-            <label class="opt"><input type="radio" name="has-a" value="A"><span><b>A uniquement</b><small>démarche qualité avancée</small></span>
-              <span class="lvls" aria-hidden="true"><span class="lvl lvl-A">A</span></span></label>
-            <label class="opt"><input type="radio" name="has-a" value="AB"><span><b>A ou B</b><small>démarche avancée ou structurée</small></span>
-              <span class="lvls" aria-hidden="true"><span class="lvl lvl-A">A</span><span class="lvl lvl-B">B</span></span></label>
-          </div>
-        </fieldset>
+    <!-- Test A/B : version C = une question par écran, avec de gros boutons -->
+    <div class="card card-c" id="finder-c" hidden>
+      <div class="c-top">
+        <button type="button" class="c-back" id="c-back" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Retour</button>
+        <span class="c-step" id="c-step" aria-live="polite">Étape 1 sur 4</span>
       </div>
-      <div class="submit-row">
-        <div class="live" aria-live="polite"><b id="live-a-n">…</b> <span id="live-a-label">EHPAD correspondent à votre recherche</span></div>
-        <div>
-          <button class="btn rasp go" type="submit" id="go-a">Voir les EHPAD</button>
-          <p class="alt" style="margin:8px 0 0;text-align:center"><a href="recherche.html">ou parcourir toute la France sur la carte</a></p>
+      <div class="c-bar" aria-hidden="true"><span id="c-bar"></span></div>
+
+      <section class="c-q" data-q="1" aria-labelledby="c-t1">
+        <h2 class="c-title" id="c-t1" tabindex="-1">Pour qui cherchez-vous un EHPAD ?</h2>
+        <div class="c-opts c-opts-4" role="group" aria-labelledby="c-t1">
+          <button type="button" class="c-opt" data-pour="mere"><span class="c-emo" aria-hidden="true">👵</span>Ma mère</button>
+          <button type="button" class="c-opt" data-pour="pere"><span class="c-emo" aria-hidden="true">👴</span>Mon père</button>
+          <button type="button" class="c-opt" data-pour="parents"><span class="c-emo" aria-hidden="true">👵👴</span>Mes parents</button>
+          <button type="button" class="c-opt" data-pour="autre"><span class="c-emo" aria-hidden="true">🤝</span>Un autre proche</button>
         </div>
-      </div>
-    </form>
+      </section>
+
+      <section class="c-q" data-q="2" aria-labelledby="c-t2" hidden>
+        <h2 class="c-title" id="c-t2" tabindex="-1">Où cherchez-vous ?</h2>
+        <p class="c-sub">Près de chez vous ou près de chez <span data-txt="pro">elle</span> : comme vous préférez.</p>
+        <div class="field c-field">
+          <label class="sr-only" for="ville-c">Ville ou code postal</label>
+          <input class="input c-input" id="ville-c" type="text" placeholder="Tapez une ville ou un code postal" autocomplete="off" spellcheck="false">
+          <ul class="ac" id="ville-c-list" hidden></ul>
+        </div>
+        <p class="err" id="ville-c-err" role="alert" hidden>Ville introuvable : vérifiez l'orthographe ou essayez le code postal.</p>
+        <div class="c-dist" role="group" aria-label="Distance autour de la ville">
+          <span class="c-dist-k">Jusqu'à</span>
+          <button type="button" class="c-chip" data-km="10" aria-pressed="false">10 km</button>
+          <button type="button" class="c-chip" data-km="20" aria-pressed="true">20 km</button>
+          <button type="button" class="c-chip" data-km="50" aria-pressed="false">50 km</button>
+        </div>
+        <div class="c-actions">
+          <button type="button" class="btn rasp go" id="c-next2" disabled>Continuer <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <button type="button" class="linkbtn" id="c-france">Je ne sais pas encore : toute la France</button>
+        </div>
+      </section>
+
+      <section class="c-q" data-q="3" aria-labelledby="c-t3" hidden>
+        <h2 class="c-title" id="c-t3" tabindex="-1">Combien touche-t-elle par mois ?</h2>
+        <p class="c-sub">Retraite et pensions. Cela nous permet de calculer <b>ce que la famille aura à payer</b> chaque mois.</p>
+        <div class="c-opts c-opts-col" role="group" aria-labelledby="c-t3">
+          <button type="button" class="c-opt c-row" data-rev="1000">Moins de 1 200 €</button>
+          <button type="button" class="c-opt c-row" data-rev="1500">Entre 1 200 et 1 800 €</button>
+          <button type="button" class="c-opt c-row" data-rev="2150">Entre 1 800 et 2 500 €</button>
+          <button type="button" class="c-opt c-row" data-rev="2800">Plus de 2 500 €</button>
+          <button type="button" class="c-opt c-row c-muted" data-rev="0">Je ne sais pas</button>
+        </div>
+      </section>
+
+      <section class="c-q" data-q="4" aria-labelledby="c-t4" hidden>
+        <h2 class="c-title" id="c-t4" tabindex="-1">A-t-elle des besoins particuliers ?</h2>
+        <p class="c-sub">Plusieurs choix possibles.</p>
+        <div class="c-opts c-opts-col" role="group" aria-labelledby="c-t4">
+          <button type="button" class="c-opt c-row c-need" data-need="alz" aria-pressed="false"><span class="c-check" aria-hidden="true"></span>Maladie d'Alzheimer ou troubles de la mémoire</button>
+          <button type="button" class="c-opt c-row c-need" data-need="nuit" aria-pressed="false"><span class="c-check" aria-hidden="true"></span>Des soins la nuit (infirmier présent)</button>
+          <button type="button" class="c-opt c-row c-need" data-need="tmp" aria-pressed="false"><span class="c-check" aria-hidden="true"></span>Un séjour temporaire d'abord, pour essayer</button>
+          <button type="button" class="c-opt c-row c-need c-no" data-need="non" aria-pressed="false"><span class="c-check" aria-hidden="true"></span>Non, rien de particulier</button>
+        </div>
+        <div class="c-actions">
+          <button type="button" class="btn rasp go" id="c-go">Voir les EHPAD <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>        </div>
+      </section>
+    </div>
   </section>
 
   <section class="why wrap" aria-label="Pourquoi ce site">
@@ -343,7 +387,7 @@
 <footer>
   <div class="wrap">
     <span>Données : FINESS (ministère de la Santé), CNSA, HAS, INSEE — Licence Ouverte. Les places affichées sont la capacité totale, pas les places libres.</span>
-    <span><a href="stats.html">Statistiques</a> · <a href="stats.html#sources">Nos sources</a></span>
+    <span><a href="stats.html">Statistiques</a> · <a href="methode.html#sources">Nos sources</a> · <a href="confidentialite.html">Confidentialité (RGPD)</a></span>
   </div>
 </footer>
 
@@ -354,12 +398,13 @@ const $ = id => document.getElementById(id);
 const nf = v => v.toLocaleString("fr-FR");
 
 // ---------- Test A/B de la page d'accueil ----------
-// A = ancienne version (3 filtres côte à côte : localisation, budget min/max, évaluation HAS)
-// B = version actuelle (parcours guidé : localisation, puis budget maximum)
+// B = parcours guidé sur une page : localisation, puis revenus du futur résident
+// C = une question par écran, avec de gros boutons : pour qui, où, revenus (tranches), besoins
 // Chaque visiteur est tiré au sort une fois (50/50) et revoit toujours la même version.
-// Pour forcer une version (démonstration) : index.html?ab=A ou index.html?ab=B
+// Pour forcer une version (liens à envoyer aux testeurs) : index.html?ab=B ou index.html?ab=C
+// Événements : accueil-B-vue, accueil-B-clic, accueil-C-vue, accueil-C-etape2/3/4, accueil-C-clic
 // Mesure : collez ici votre code GoatCounter (ex. "ehpadvisor" pour ehpadvisor.goatcounter.com).
-const GOATCOUNTER_CODE = "";
+const GOATCOUNTER_CODE = "mimi";
 const AB_KEY = "ehpad-ab-accueil";
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -367,28 +412,32 @@ const store = {
 };
 const AB = (() => {
   const forced = new URLSearchParams(location.search).get("ab");
-  if (forced === "A" || forced === "B") { store.set(AB_KEY, forced); return forced; }
+  if (forced === "B" || forced === "C") { store.set(AB_KEY, forced); return forced; }
   let v = store.get(AB_KEY);
-  if (v !== "A" && v !== "B") { v = Math.random() < 0.5 ? "A" : "B"; store.set(AB_KEY, v); }
+  if (v !== "B" && v !== "C") { v = Math.random() < 0.5 ? "B" : "C"; store.set(AB_KEY, v); }   // l'ancienne version A n'est plus testée
   return v;
 })();
 document.documentElement.dataset.ab = AB;
-$("finder").hidden = AB === "A";
-$("finder-a").hidden = AB === "B";
+$("finder").hidden = AB === "C";
+$("finder-c").hidden = AB === "B";
 
 // Enregistrement : GoatCounter si configuré (sans cookie), et un journal local pour les tests
+// Les événements émis avant le chargement du script GoatCounter sont mis en attente, puis envoyés.
+const gcQueue = [];
+const gcSend = evt => window.goatcounter.count({ path: evt, title: evt, event: true });
 if (GOATCOUNTER_CODE) {
   const gc = document.createElement("script");
   gc.async = true; gc.src = "https://gc.zgo.at/count.js";
   gc.dataset.goatcounter = `https://${GOATCOUNTER_CODE}.goatcounter.com/count`;
   gc.dataset.goatcounterSettings = JSON.stringify({ no_onload: true });
+  gc.onload = () => { while (gcQueue.length) gcSend(gcQueue.shift()); };
   document.head.append(gc);
 }
 function track(name) {
   const evt = `accueil-${AB}-${name}`;
   try { const j = JSON.parse(store.get("ehpad-ab-journal") || "{}"); j[evt] = (j[evt] || 0) + 1; store.set("ehpad-ab-journal", JSON.stringify(j)); } catch { /* ignoré */ }
-  const send = () => window.goatcounter?.count?.({ path: evt, title: evt, event: true });
-  if (window.goatcounter?.count) send(); else if (GOATCOUNTER_CODE) setTimeout(send, 1500);
+  if (!GOATCOUNTER_CODE) return;
+  if (window.goatcounter?.count) gcSend(evt); else gcQueue.push(evt);
 }
 const pause = ms => new Promise(r => setTimeout(r, ms));
 track("vue");
@@ -439,9 +488,10 @@ s.src = "ehpad.js";
 s.onload = () => {
   data = window.EHPAD.map(e => {
     const ref = e.pc ?? e.pa ?? null;
-    return { q: e.q, la: e.la, lo: e.lo, mois: ref != null ? Math.round((ref + (e.g?.[2] || 0)) * 30) : null };
+    return { q: e.q, la: e.la, lo: e.lo, mois: ref != null ? Math.round((ref + (e.g?.[2] || 0)) * 30) : null,
+             alz: (e.i?.un || []).some(u => /Alzheimer|PASA|UHR/.test(u)), inf: e.i?.inf === 1, tmp: e.tp > 0 };
   });
-  updateLive(); updateLiveA();
+  updateLive(); updateLiveC();
 };
 document.body.append(s);
 
@@ -461,58 +511,101 @@ $("finder").addEventListener("submit", async ev => {
   track("clic"); await pause(250);
   location.href = "recherche.html" + (p.toString() ? "?" + p : "");
 });
-// ---------- Version A : ancien formulaire (localisation, budget min/max, évaluation HAS) ----------
-let placeA = null;
-const acA = Commune.attachCommuneSearch($("ville-a"), $("ville-a-list"), {
-  onPick: c => { placeA = c; $("ville-a-err").hidden = true; updateLiveA(); },
-  onClear: () => { placeA = null; $("ville-a-err").hidden = true; updateLiveA(); },
-});
-$("rayon-a").addEventListener("input", () => { $("rayon-a-out").textContent = `${$("rayon-a").value} km`; updateLiveA(); });
-function budgetA() {
-  const min = Math.max(0, Math.round(+$("pmin-a").value || 0)), max = Math.max(0, Math.round(+$("pmax-a").value || 0));
-  const invalid = !!(min && max && min > max);
-  $("price-a-err").hidden = !invalid;
-  $("pmin-a").setAttribute("aria-invalid", invalid); $("pmax-a").setAttribute("aria-invalid", invalid);
-  return { min, max, invalid };
+// ---------- Version C : une question par écran ----------
+const C = { step: 1, pour: "", place: null, km: 20, france: false, rev: null, needs: new Set() };
+const QUI = {
+  mere:    { qui: "votre mère", pro: "elle", ou: "Où cherchez-vous un EHPAD pour votre mère ?", rev: "Combien votre mère touche-t-elle par mois ?", need: "Votre mère a-t-elle des besoins particuliers ?" },
+  pere:    { qui: "votre père", pro: "lui", ou: "Où cherchez-vous un EHPAD pour votre père ?", rev: "Combien votre père touche-t-il par mois ?", need: "Votre père a-t-il des besoins particuliers ?" },
+  parents: { qui: "vos parents", pro: "eux", ou: "Où cherchez-vous un EHPAD pour vos parents ?", rev: "Combien chacun de vos parents touche-t-il par mois, en moyenne ?", need: "Vos parents ont-ils des besoins particuliers ?" },
+  autre:   { qui: "votre proche", pro: "lui ou elle", ou: "Où cherchez-vous un EHPAD pour votre proche ?", rev: "Combien votre proche touche-t-il par mois ?", need: "Votre proche a-t-il des besoins particuliers ?" },
+};
+const NEEDS_C = { alz: e => e.alz, nuit: e => e.inf, tmp: e => e.tmp };
+function goStep(n, { push = true } = {}) {
+  C.step = n;
+  document.querySelectorAll("#finder-c .c-q").forEach(q => q.hidden = +q.dataset.q !== n);
+  $("c-step").textContent = `Étape ${n} sur 4`;
+  $("c-bar").style.width = `${n * 25}%`;
+  $("c-back").hidden = n === 1;
+  if (n > 1) track(`etape${n}`);
+  const t = document.querySelector(`#finder-c .c-q[data-q="${n}"] .c-title`);
+  t.focus({ preventScroll: true });
+  if (push) $("finder-c").scrollIntoView({ block: "start", behavior: "smooth" });
+  if (n === 2) setTimeout(() => $("ville-c").focus({ preventScroll: true }), 50);
+  updateLiveC();
 }
-for (const id of ["pmin-a", "pmax-a"]) $(id).addEventListener("input", updateLiveA);
-$("presets-a").addEventListener("click", ev => {
-  const b = ev.target.closest("button"); if (!b) return;
-  $("pmin-a").value = b.dataset.min; $("pmax-a").value = b.dataset.max; updateLiveA();
+$("c-back").addEventListener("click", () => goStep(C.step - 1, { push: false }));
+// Écran 1 : pour qui
+document.querySelectorAll("[data-pour]").forEach(b => b.addEventListener("click", () => {
+  C.pour = b.dataset.pour;
+  const t = QUI[C.pour];
+  $("c-t2").textContent = t.ou; $("c-t3").textContent = t.rev; $("c-t4").textContent = t.need;
+  document.querySelectorAll('#finder-c [data-txt="pro"]').forEach(s => s.textContent = t.pro);
+  goStep(2);
+}));
+// Écran 2 : où
+const acC = Commune.attachCommuneSearch($("ville-c"), $("ville-c-list"), {
+  onPick: c => { C.place = c; C.france = false; $("ville-c-err").hidden = true; $("c-next2").disabled = false; updateLiveC(); },
+  onClear: () => { C.place = null; $("c-next2").disabled = !$("ville-c").value.trim(); updateLiveC(); },
 });
-document.querySelectorAll('input[name="has-a"]').forEach(r => r.addEventListener("change", updateLiveA));
-const hasA = () => document.querySelector('input[name="has-a"]:checked').value;
-function updateLiveA() {
-  if (!data) return;
-  const b = budgetA(), h = hasA(), r = +$("rayon-a").value;
-  if (b.invalid) { $("live-a-n").textContent = "–"; return; }
+$("ville-c").addEventListener("input", () => { $("c-next2").disabled = !$("ville-c").value.trim(); });
+document.querySelectorAll("#finder-c .c-chip").forEach(b => b.addEventListener("click", () => {
+  C.km = +b.dataset.km;
+  document.querySelectorAll("#finder-c .c-chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+  updateLiveC();
+}));
+$("c-next2").addEventListener("click", async () => {
+  if (!C.place) {
+    const c = await acC.resolve();
+    if (!c) { $("ville-c-err").hidden = false; $("ville-c").focus(); return; }
+    C.place = c;
+  }
+  C.france = false; goStep(3);
+});
+$("c-france").addEventListener("click", () => { C.france = true; C.place = null; acC.set(null); goStep(3); });
+// Écran 3 : revenus (tranches ; on retient le milieu de la tranche)
+document.querySelectorAll("[data-rev]").forEach(b => b.addEventListener("click", () => {
+  C.rev = +b.dataset.rev;
+  document.querySelectorAll("[data-rev]").forEach(x => x.classList.toggle("on", x === b));
+  goStep(4);
+}));
+// Écran 4 : besoins
+document.querySelectorAll("#finder-c .c-need").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.need;
+  if (k === "non") { C.needs.clear(); C.aucun = b.getAttribute("aria-pressed") !== "true"; }   // « Non » exclut les autres besoins
+  else { C.needs.has(k) ? C.needs.delete(k) : C.needs.add(k); C.aucun = false; }
+  document.querySelectorAll("#finder-c .c-need").forEach(x => x.setAttribute("aria-pressed", x.dataset.need === "non" ? C.aucun : C.needs.has(x.dataset.need)));
+  updateLiveC();
+}));
+function countC() {
+  if (!data) return null;
   let n = 0;
   for (const e of data) {
-    if (h && !(e.q && h.includes(e.q))) continue;
-    if (b.min || b.max) { if (e.mois == null || (b.min && e.mois < b.min) || (b.max && e.mois > b.max)) continue; }
-    if (placeA && Commune.distanceKm(placeA.lat, placeA.lon, e.la, e.lo) > r) continue;
+    if (C.place && !C.france && Commune.distanceKm(C.place.lat, C.place.lon, e.la, e.lo) > C.km) continue;
+    if (C.step >= 4) { let ok = true; for (const k of C.needs) if (!NEEDS_C[k](e)) { ok = false; break; } if (!ok) continue; }
     n++;
   }
-  $("live-a-n").textContent = nf(n);
-  $("live-a-label").textContent = n > 1 ? "EHPAD correspondent à votre recherche" : n === 1 ? "EHPAD correspond à votre recherche" : "EHPAD : élargissez le périmètre ou le budget";
-  $("go-a").innerHTML = n ? `Voir ${n > 1 ? `les ${nf(n)} EHPAD` : "cet EHPAD"} ${arrow}` : `Voir la carte ${arrow}`;
+  return n;
 }
-$("finder-a").addEventListener("submit", async ev => {
-  ev.preventDefault();
-  const b = budgetA(); if (b.invalid) { $("pmin-a").focus(); return; }
+function updateLiveC() {
+  const n = countC(); if (n == null || !C.pour) return;
+  const qui = QUI[C.pour].qui;
+  $("c-go").innerHTML = n ? `Voir ${n > 1 ? `les ${nf(n)} EHPAD` : "l'EHPAD"} pour ${qui} ${arrow}` : `Aucun EHPAD : retirez un besoin`;
+  $("c-go").disabled = !n;
+  $("c-next2").innerHTML = `Continuer${C.place && n != null ? ` (${nf(n)} EHPAD)` : ""} ${arrow}`;
+}
+$("c-go").addEventListener("click", async () => {
   const p = new URLSearchParams();
-  if ($("ville-a").value.trim()) {
-    const c = await acA.resolve();
-    if (!c) { $("ville-a-err").hidden = false; $("ville-a").focus(); return; }
-    p.set("ville", c.nom); p.set("lat", c.lat.toFixed(4)); p.set("lon", c.lon.toFixed(4)); p.set("rayon", $("rayon-a").value);
-    if (c.cp) p.set("cp", c.cp);
+  if (C.place && !C.france) {
+    p.set("ville", C.place.nom); p.set("lat", (+C.place.lat).toFixed(4)); p.set("lon", (+C.place.lon).toFixed(4)); p.set("rayon", C.km);
+    if (C.place.cp) p.set("cp", C.place.cp);
   }
-  if (b.min) p.set("pmin", b.min);
-  if (b.max) p.set("pmax", b.max);
-  if (hasA()) p.set("has", hasA());
+  if (C.rev) { p.set("revenu", C.rev); p.set("tranche", "1"); }
+  if (C.needs.size) p.set("besoins", [...C.needs].join(","));
+  if (C.pour) p.set("pour", C.pour);
   track("clic"); await pause(250);
   location.href = "recherche.html" + (p.toString() ? "?" + p : "");
 });
+if (AB === "C") { $("c-bar").style.width = "25%"; }
 </script>
 </body>
 </html>

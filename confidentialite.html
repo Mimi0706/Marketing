@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<title>Ehpadvisor · Confidentialité et données personnelles</title>
+<meta name="description" content="Ehpadvisor : quelles données sont utilisées, pourquoi, et quels sont vos droits (RGPD).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Open+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #5a0b1f; --rasp: #dc2755; --sun: #fbd93a; --orange: #f28a10; --cream: #fff3c4;
+    --page: #fdf3d0; --surface: #ffffff; --text: #2b1a1e; --text-2: #5b4a4e; --muted: #86767a; --border: #f0dfb0; --good: #0a7a32;
+    --shadow: 0 2px 4px rgba(90,11,31,.06), 0 8px 24px rgba(90,11,31,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --ink: #ffb3c6; --rasp: #ff5c87; --sun: #f7cf33; --orange: #f39a2e; --cream: #3a2618;
+      --page: #1b0f13; --surface: #2a171d; --text: #f7ecea; --text-2: #d7c4c3; --muted: #a8918f; --border: #4a2d34; --good: #4fd17a;
+      --shadow: 0 2px 4px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #ffb3c6; --rasp: #ff5c87; --sun: #f7cf33; --orange: #f39a2e; --cream: #3a2618;
+    --page: #1b0f13; --surface: #2a171d; --text: #f7ecea; --text-2: #d7c4c3; --muted: #a8918f; --border: #4a2d34; --good: #4fd17a;
+    --shadow: 0 2px 4px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.35);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.6 Lato, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1, h2 { font-family: "Open Sans", system-ui, sans-serif; }
+  a { color: var(--rasp); }
+  :focus-visible { outline: 3px solid #2a78d6; outline-offset: 2px; }
+  .hero { background: #5a0b1f; color: #fff; position: relative; overflow: hidden; border-radius: 0 0 40px 40px; }
+  .hero::before { content: ""; position: absolute; width: 240px; height: 240px; border-radius: 50%; background: #fbd93a; right: -90px; top: -120px; }
+  .hero-in { max-width: 860px; margin: 0 auto; padding: 22px 16px 30px; position: relative; z-index: 1; }
+  .back { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: #5a0b1f; text-decoration: none; font-weight: 700; font-size: 14px;
+          border-radius: 999px; padding: 7px 16px; box-shadow: 0 4px 12px rgba(0,0,0,.18); margin: 0 6px 6px 0; }
+  .back:hover { background: #fbd93a; }
+  h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 800; margin: 16px 0 6px; line-height: 1.15; }
+  .hero p { margin: 0; color: rgba(255,255,255,.9); max-width: 680px; }
+  main { max-width: 860px; margin: 0 auto; padding: 8px 16px 56px; }
+  h2 { font-size: 21px; font-weight: 800; color: var(--ink); margin: 34px 0 8px; }
+  .card { background: var(--surface); border-radius: 22px; padding: 18px 22px; margin: 12px 0; box-shadow: var(--shadow); border-top: 6px solid var(--sun); }
+  .summary { border-top-color: var(--good); }
+  .summary ul { margin: 6px 0 0; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+  .summary li { display: flex; gap: 10px; }
+  .summary li::before { content: "✔"; color: var(--good); font-weight: 800; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--ink); background: var(--cream); }
+  .scroll { overflow-x: auto; }
+  .todo { background: var(--cream); border-radius: 6px; padding: 0 6px; font-weight: 700; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 20px; border-radius: 999px; border: 2px solid var(--rasp);
+         background: var(--rasp); color: #fff; font: 700 15px Lato, system-ui, sans-serif; cursor: pointer; }
+  .btn:hover { filter: brightness(1.05); }
+  .ok { color: var(--good); font-weight: 700; margin-left: 10px; }
+  .note { font-size: 13.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-in">
+  <a class="back" href="index.html">← Accueil Ehpadvisor</a><a class="back" href="recherche.html">La carte</a>
+  <h1>Confidentialité et données personnelles</h1>
+  <p>Ehpadvisor respecte le Règlement général sur la protection des données (RGPD). Voici, en clair, ce que le site utilise et pourquoi.</p>
+</div></header>
+
+<main>
+  <div class="card summary">
+    <b>En résumé</b>
+    <ul>
+      <li>Pas de compte, pas d'inscription : nous ne vous demandons ni nom, ni e-mail, ni téléphone.</li>
+      <li>Pas de cookie, pas de publicité, aucune revente de données.</li>
+      <li>Les revenus et la ville que vous indiquez servent uniquement au calcul affiché à l'écran : ils ne nous sont pas envoyés et ne sont pas enregistrés.</li>
+      <li>Nous comptons les visites de façon anonyme, pour savoir quelle version de la page d'accueil est la plus simple à utiliser.</li>
+    </ul>
+  </div>
+
+  <h2>Qui est responsable du site ?</h2>
+  <div class="card">
+    <p style="margin-top:0">Ehpadvisor est un projet étudiant non commercial, réalisé par <span class="todo">[prénoms et noms de l'équipe]</span>,
+      dans le cadre de <span class="todo">[formation et université]</span>.</p>
+    <p style="margin-bottom:0">Pour toute question sur vos données : <span class="todo">[adresse e-mail de contact]</span>.</p>
+  </div>
+
+  <h2>Ce qui reste sur votre appareil</h2>
+  <div class="card">
+    <p style="margin-top:0">Le site enregistre quelques informations <b>dans votre navigateur uniquement</b> (stockage local) : elles ne quittent pas votre appareil et nous n'y avons pas accès.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Information</th><th>À quoi elle sert</th></tr></thead>
+      <tbody>
+        <tr><td>Votre sélection d'EHPAD (étoiles)</td><td>Retrouver et comparer les EHPAD que vous avez choisis lors de votre prochaine visite.</td></tr>
+        <tr><td>La version de la page d'accueil qui vous a été attribuée</td><td>Vous montrer toujours la même version pendant notre test (voir plus bas).</td></tr>
+        <tr><td>Un compteur de vos propres passages sur la page d'accueil</td><td>Vérifier le bon fonctionnement du test sur cet appareil ; il n'est jamais envoyé.</td></tr>
+        <tr><td>Le guide « Comment choisir ? » déjà vu</td><td>Ne pas vous le réafficher à chaque visite.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Les revenus, la ville et les besoins indiqués dans la recherche ne sont pas enregistrés : ils apparaissent seulement dans l'adresse de la page de résultats, pour que la carte puisse faire le calcul.</p>
+    <p style="margin-bottom:0"><button class="btn" type="button" id="wipe">Effacer les données de ce site dans mon navigateur</button><span class="ok" id="wipe-ok" role="status" hidden>C'est fait.</span></p>
+  </div>
+
+  <h2>La mesure d'audience</h2>
+  <div class="card">
+    <p style="margin-top:0">Nous testons deux versions de la page d'accueil (test A/B) pour savoir laquelle aide le mieux les familles. Pour cela, nous comptons, avec l'outil
+      <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a> :</p>
+    <ul>
+      <li>le nombre de visites de chaque version ;</li>
+      <li>le nombre de personnes qui passent chaque étape et cliquent sur « Voir les EHPAD ».</li>
+    </ul>
+    <p>GoatCounter ne dépose aucun cookie et ne conserve pas votre adresse IP : il ne sait pas qui vous êtes et ne peut pas vous suivre d'un site à l'autre.
+      Les chiffres obtenus sont des totaux anonymes, utilisés uniquement pour notre projet. Cette mesure respecte les conditions de la CNIL pour les outils d'audience exemptés de consentement :
+      c'est pourquoi le site ne vous affiche pas de bandeau de cookies.</p>
+    <p style="margin-bottom:0"><b>Base légale :</b> notre intérêt légitime à améliorer le site (article 6.1.f du RGPD).</p>
+  </div>
+
+  <h2>Les services utilisés par le site</h2>
+  <div class="card">
+    <p style="margin-top:0">Pour fonctionner, votre navigateur contacte quelques services extérieurs. Comme pour tout site web, ils reçoivent alors votre adresse IP, le temps de vous répondre :</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Service</th><th>Pourquoi</th></tr></thead>
+      <tbody>
+        <tr><td>GitHub Pages (GitHub)</td><td>Héberge le site.</td></tr>
+        <tr><td>OpenStreetMap France</td><td>Affiche le fond de la carte.</td></tr>
+        <tr><td>geo.api.gouv.fr (État)</td><td>Propose les noms de villes quand vous tapez dans la recherche.</td></tr>
+        <tr><td>Google Fonts</td><td>Fournit les polices d'écriture du site.</td></tr>
+        <tr><td>cdnjs (Cloudflare)</td><td>Fournit les outils de carte et de graphiques.</td></tr>
+        <tr><td>GoatCounter</td><td>Compte les visites de façon anonyme (voir ci-dessus).</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-bottom:0">Les boutons « Itinéraire », « Avis Google » et « Voir le quartier » ouvrent Google Maps : ce n'est qu'à ce moment que Google reçoit l'adresse de l'EHPAD consulté.</p>
+  </div>
+
+  <h2>Les données sur les EHPAD</h2>
+  <div class="card">
+    <p style="margin:0">Les informations sur les établissements (adresses, prix, évaluations, personnel) sont des données publiques officielles
+      (ministère de la Santé, CNSA, HAS, INSEE), publiées sous Licence Ouverte. Elles concernent des établissements, pas des personnes.</p>
+  </div>
+
+  <h2>Vos droits</h2>
+  <div class="card">
+    <p style="margin-top:0">Le RGPD vous donne un droit d'accès, de rectification, d'effacement, d'opposition et de limitation sur les données qui vous concernent.
+      Comme Ehpadvisor ne collecte aucune donnée permettant de vous identifier, il n'y a en pratique rien à consulter ni à effacer de notre côté ;
+      les données de votre navigateur s'effacent avec le bouton ci-dessus.</p>
+    <p style="margin-bottom:0">Pour toute question, écrivez-nous (adresse ci-dessus). Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la
+      <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener">CNIL</a>.</p>
+  </div>
+  <p class="note">Dernière mise à jour : novembre 2026.</p>
+</main>
+
+<script>
+"use strict";
+document.getElementById("wipe").addEventListener("click", () => {
+  try { Object.keys(localStorage).filter(k => k.startsWith("ehpad-")).forEach(k => localStorage.removeItem(k)); } catch { /* stockage indisponible */ }
+  document.getElementById("wipe-ok").hidden = false;
+});
+</script>
+</body>
+</html>

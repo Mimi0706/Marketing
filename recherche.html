@@ -614,6 +614,7 @@
     <p><b>Limites :</b> les places affichées sont la capacité totale, pas les places libres (aucune donnée publique ne les donne). Prix et indicateurs de personnel sont déclaratifs.
       Pour une demande d'admission, utilisez <a href="https://trajectoire.sante-ra.fr/" target="_blank" rel="noopener">ViaTrajectoire</a> et visitez toujours l'établissement.</p>
     <p><a href="stats.html">Voir l'analyse statistique des données →</a></p>
+    <p><b>Vos données :</b> pas de compte, pas de cookie ; les revenus que vous indiquez ne nous sont pas envoyés. <a href="confidentialite.html">Confidentialité (RGPD) →</a></p>
   </div>
 </dialog>
 
@@ -710,6 +711,7 @@ function setRevenu(v, { silent = false } = {}) {
   for (const e of EHPAD) e.mois = rac() ? resteDe(e) : e.prix;
   if ((+$("revenu").value || 0) !== v) $("revenu").value = v || "";
   $("pills").innerHTML = "";   // les étiquettes de la carte sont recréées avec le nouveau montant
+  if (!silent) state.tranche = false;   // montant saisi à la main : ce n'est plus une tranche
   renderRac();
   if (silent) return;
   apply();
@@ -722,7 +724,7 @@ function renderRac() {
     ? `<div class="rac-box"><span class="big">Prix affiché = <em>reste à charge</em> pour la famille</span></div>`
     : `<div class="rac-box full"><span class="big">Prix affiché = <em>prix complet</em> par mois</span></div>`;
   $("rac-note").innerHTML = `<p class="rac-note${on ? "" : " full"}">${on
-    ? `Les montants sont des <b>restes à charge pour la famille</b> : prix de l'EHPAD moins 90&nbsp;% des revenus du résident (${r}/mois).`
+    ? `Les montants sont des <b>restes à charge pour la famille</b> : prix de l'EHPAD moins 90&nbsp;% des revenus du résident (${r}/mois${state.tranche ? ", milieu de la tranche choisie" : ""}).`
     : `Les montants sont des <b>prix complets</b> par mois, avant aides.`}</p>`;
   $("fb-budget-k").textContent = on ? "Reste à charge / mois" : "Budget / mois";
   $("budget-legend").textContent = on ? "Reste à charge maximum par mois" : "Budget par mois";
@@ -844,7 +846,7 @@ const inSel = id => selection.includes(id);
 function renderList() {
   const n = shown.length;
   $("n").textContent = nf(n);
-  $("n-label").textContent = n > 1 ? "EHPAD trouvés" : "EHPAD trouvé";
+  $("n-label").textContent = (n > 1 ? "EHPAD trouvés" : "EHPAD trouvé") + (state.pour ? ` ${state.pour}` : "");
   renderGuide();
   if (!n) {
     $("list").innerHTML = `<li class="empty"><b>Aucun EHPAD ne correspond</b>Essayez d'élargir le budget, de retirer un filtre ou de chercher une ville voisine.
@@ -1458,7 +1460,11 @@ new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout((
   const pmin = +p.get("pmin") || 0, pmax = +p.get("pmax") || 0;
   if (pmin && pmax && pmin > pmax) { /* incohérent : ignoré */ }
   else { state.pmin = pmin; state.pmax = pmax; if (pmin) $("pmin").value = pmin; if (pmax) $("pmax").value = pmax; }
+  state.tranche = p.get("tranche") === "1";   // revenus donnés par tranche (version C de l'accueil) : milieu de la tranche
   setRevenu(p.get("revenu"), { silent: true });
+  for (const n of (p.get("besoins") || "").split(",")) if (NEEDS.some(x => x.id === n)) state.needs.add(n);
+  syncNeeds();
+  state.pour = { mere: "pour votre mère", pere: "pour votre père", parents: "pour vos parents", autre: "pour votre proche" }[p.get("pour")] || "";
   const has = p.get("has");
   if (has === "A" || has === "AB") { state.qual = has; syncSeg("qual", [has]); }
 }

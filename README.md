@@ -25,13 +25,15 @@ Site d'aide au choix d'un EHPAD (établissement d'hébergement pour personnes â
 
 Chaque visiteur est tiré au sort (50/50) à sa première visite, et garde ensuite la même version :
 
-- **Version A** : les trois filtres affichés en même temps (localisation, budget min/max, note HAS)
-- **Version B** : filtres guidés, l'un après l'autre (localisation, puis revenus du futur résident pour calculer le reste à charge)
+- **Version B** : filtres guidés sur une même page (localisation, puis revenus du futur résident pour calculer le reste à charge)
+- **Version C** : une question par écran, avec de gros boutons et une barre de progression : pour qui (mère, père, parents, autre proche), où (ville + 10/20/50 km), revenus (par tranches ; le milieu de la tranche sert au reste à charge), besoins particuliers (Alzheimer, infirmier la nuit, séjour temporaire). Les questions et la carte s'adaptent (« pour votre mère »).
 
-Mesure : taux de conversion = clics sur « Voir les EHPAD » ÷ visites de l'accueil, pour chaque version. Événements envoyés : `accueil-A-vue`, `accueil-A-clic`, `accueil-B-vue`, `accueil-B-clic`.
+L'ancienne version A (trois filtres côte à côte) ne fait plus partie du test.
+
+Mesure : taux de conversion = clics sur « Voir les EHPAD » ÷ visites de l'accueil, pour chaque version. Événements envoyés : `accueil-B-vue`, `accueil-B-clic`, `accueil-C-vue`, `accueil-C-etape2`, `accueil-C-etape3`, `accueil-C-etape4`, `accueil-C-clic` (les étapes de C montrent à quelle question les visiteurs abandonnent).
 
 - Comptage avec [GoatCounter](https://www.goatcounter.com/) (gratuit, sans cookie) : créer un compte, puis mettre son code dans `GOATCOUNTER_CODE` en haut du script de `index.html`. Sans code, rien n'est envoyé.
-- Forcer une version pour une démo : `index.html?ab=A` ou `index.html?ab=B`.
+- Forcer une version pour une démo : `index.html?ab=B` ou `index.html?ab=C`.
 - Analyse : test du Khi² d'indépendance sur le tableau 2×2 (version × a cliqué / n'a pas cliqué), seuil 5 %.
 
 ## Fichiers
@@ -42,7 +44,9 @@ Mesure : taux de conversion = clics sur « Voir les EHPAD » ÷ visites de l'acc
 | `recherche.html` | Carte (Leaflet + fond OSM France) et résultats ; reçoit les filtres de l'accueil dans l'adresse (`?ville=…&rayon=…&pmin=…&pmax=…&has=AB`) |
 | `logo.svg` | Logo Ehpadvisor (une loupe dont le verre abrite une maison), aussi utilisé comme icône d'onglet |
 | `accueil.jpg` | Photo de la page d'accueil (deux soignantes et deux résidentes en EHPAD) |
-| `stats.html` | Page de statistiques : description, jointure départementale, 12 tests d'hypothèses, régression multiple (calculs refaits à l'ouverture) |
+| `stats.html` | « Ce que disent les chiffres » : 7 questions de familles en langage simple, avec graphiques, conseils et une pastille quand l'écart est confirmé par un test |
+| `methode.html` | Méthode statistique complète (projet universitaire) : sources, préparation, description, jointure départementale, 12 tests d'hypothèses, régression, limites (calculs refaits à l'ouverture) ; reliée en bas de `stats.html` |
+| `confidentialite.html` | Confidentialité et données personnelles (RGPD) : pas de compte ni de cookie, mesure d'audience anonyme GoatCounter, services tiers, droits ; bouton pour effacer les données du site dans le navigateur |
 | `commune.js` | Recherche de commune (API geo.api.gouv.fr, avec repli sur les communes des EHPAD) et calcul de distance |
 | `stats-lib.js` | Fonctions statistiques (Mann-Whitney, Kruskal-Wallis, Welch, Khi², Spearman, moindres carrés, logistique) |
 | `deps.js` | Noms des départements, partagés par la carte et les statistiques |
