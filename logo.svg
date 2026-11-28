@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Ehpadvisor">
+  <!-- Logo Ehpadvisor : une loupe (chercher, conseiller) dont le verre abrite une maison -->
+  <rect width="48" height="48" rx="14" fill="#5a0b1f"/>
+  <path d="M30.5 30.5 39 39" stroke="#dc2755" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="21" cy="21" r="12.5" fill="#fbd93a" stroke="#fff" stroke-width="3.2"/>
+  <path d="M14.6 22.2 21 16.6l6.4 5.6" fill="none" stroke="#5a0b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16.6 20.6V27h8.8v-6.4" fill="none" stroke="#5a0b1f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 26.6c-1.6-1.2-2.6-2-2.6-3.1 0-.8.6-1.4 1.3-1.4.6 0 1 .3 1.3.8.3-.5.7-.8 1.3-.8.7 0 1.3.6 1.3 1.4 0 1.1-1 1.9-2.6 3.1z" fill="#dc2755"/>
+</svg>

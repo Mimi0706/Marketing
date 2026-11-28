@@ -3,83 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Statistiques EHPAD</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<title>Ehpadvisor · Les EHPAD en chiffres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Open+Sans:wght@700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: light;
-    --page: #f9f9f7; --surface: #fcfcfb; --text: #0b0b0b; --text-2: #52514e; --muted: #898781;
-    --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10); --accent: #1d6b5c;
+    --ink: #5a0b1f; --rasp: #dc2755; --sun: #fbd93a; --orange: #f28a10; --cream: #fff3c4;
+    --page: #fdf3d0; --surface: #ffffff; --text: #2b1a1e; --text-2: #5b4a4e; --muted: #86767a;
+    --grid: #f0e4c4; --axis: #d9c39a; --border: #f0dfb0; --accent: #dc2755;
+    --single: #dc2755;
     --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
-    --o1: #184f95; --o2: #2a78d6; --o3: #6da7ec; --o4: #86b6ef;
-    --good: #006300; --bad: #b4532a; --hl: #eef5ee;
+    --o1: #0d4a47; --o2: #1f7f78; --o3: #5fb3a9; --o4: #a9dcd3;
+    --good: #0a7a32; --bad: #c0392b; --hl: #fff6d1;
+    --shadow: 0 2px 4px rgba(90,11,31,.06), 0 8px 24px rgba(90,11,31,.08);
   }
   @media (prefers-color-scheme: dark) {
     :root:where(:not([data-theme="light"])) {
       color-scheme: dark;
-      --page: #0d0d0d; --surface: #1a1a19; --text: #f0efec; --text-2: #c3c2b7; --muted: #898781;
-      --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10); --accent: #4fb39d;
+      --ink: #ffb3c6; --rasp: #ff5c87; --sun: #f7cf33; --orange: #f39a2e; --cream: #3a2618;
+      --page: #1b0f13; --surface: #2a171d; --text: #f7ecea; --text-2: #d7c4c3; --muted: #a8918f;
+      --grid: #3d262c; --axis: #5a3a40; --border: #4a2d34; --accent: #ff5c87;
+      --single: #ff5c87;
       --s1: #3987e5; --s2: #d95926; --s3: #199e70;
-      --o1: #86b6ef; --o2: #5598e7; --o3: #2a78d6; --o4: #184f95;
-      --good: #0ca30c; --bad: #ec835a; --hl: #1d2a22;
+      --o1: #7fd6c9; --o2: #45b3a6; --o3: #23867c; --o4: #145a54;
+      --good: #4fd17a; --bad: #ff7b6b; --hl: #3a2618;
+      --shadow: 0 2px 4px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.35);
     }
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --page: #0d0d0d; --surface: #1a1a19; --text: #f0efec; --text-2: #c3c2b7; --muted: #898781;
-    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10); --accent: #4fb39d;
+    --ink: #ffb3c6; --rasp: #ff5c87; --sun: #f7cf33; --orange: #f39a2e; --cream: #3a2618;
+    --page: #1b0f13; --surface: #2a171d; --text: #f7ecea; --text-2: #d7c4c3; --muted: #a8918f;
+    --grid: #3d262c; --axis: #5a3a40; --border: #4a2d34; --accent: #ff5c87;
+    --single: #ff5c87;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70;
-    --o1: #86b6ef; --o2: #5598e7; --o3: #2a78d6; --o4: #184f95;
-    --good: #0ca30c; --bad: #ec835a; --hl: #1d2a22;
+    --o1: #7fd6c9; --o2: #45b3a6; --o3: #23867c; --o4: #145a54;
+    --good: #4fd17a; --bad: #ff7b6b; --hl: #3a2618;
+    --shadow: 0 2px 4px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.35);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--page); color: var(--text);
-         font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 1040px; margin: 0 auto; padding: 28px 16px 64px; }
-  a { color: var(--accent); }
-  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.01em; }
-  h2 { font-size: 21px; margin: 44px 0 6px; padding-top: 8px; border-top: 1px solid var(--grid); }
-  h3 { font-size: 17px; margin: 0 0 4px; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 15.5px/1.6 Lato, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1, h2, h3, .chart-title { font-family: "Open Sans", system-ui, sans-serif; }
+  a { color: var(--rasp); }
+  .hero { background: #5a0b1f; color: #fff; position: relative; overflow: hidden; border-radius: 0 0 40px 40px; }
+  .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+  .hero::before { width: 260px; height: 260px; background: #fbd93a; right: -90px; top: -120px; }
+  .hero::after { width: 140px; height: 140px; background: #f28a10; right: 120px; top: -90px; }
+  .hero-in { max-width: 1040px; margin: 0 auto; padding: 22px 16px 30px; position: relative; z-index: 1; }
+  .back { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: #5a0b1f; text-decoration: none; font-weight: 700; font-size: 14px;
+          border-radius: 999px; padding: 7px 16px; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+  .back:hover { background: #fbd93a; }
+  h1 { font-size: 34px; font-weight: 800; margin: 18px 0 6px; letter-spacing: -0.01em; line-height: 1.15; max-width: 760px; }
+  .hero .lead { color: rgba(255,255,255,.88); margin: 0; max-width: 760px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; margin: 18px 0 0; }
+  nav.toc a { color: #5a0b1f; background: #fff3c4; text-decoration: none; font-weight: 700; padding: 6px 14px; border-radius: 999px; }
+  nav.toc a:hover { background: #fbd93a; }
+  main { max-width: 1040px; margin: 0 auto; padding: 8px 16px 64px; }
+  h2 { font-size: 24px; font-weight: 800; color: var(--ink); margin: 40px 0 8px; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--sun); box-shadow: 6px 0 0 var(--orange); margin-right: 8px; flex: none; }
+  h3 { font-size: 18px; font-weight: 800; color: var(--ink); margin: 0 0 6px; }
   .lead { color: var(--text-2); margin: 0 0 8px; max-width: 760px; }
-  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; margin: 16px 0 0; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin: 16px 0; overflow-x: auto; }
-  .chart-title { font-weight: 650; font-size: 16px; margin: 14px 0 0; }
+  .card { background: var(--surface); border-radius: 22px; padding: 20px 22px; margin: 16px 0; overflow-x: auto; box-shadow: var(--shadow); border-top: 6px solid var(--sun); }
+  .card:nth-of-type(3n+2) { border-top-color: var(--orange); }
+  .card:nth-of-type(3n) { border-top-color: var(--rasp); }
+  .chart-title { font-weight: 800; font-size: 17px; color: var(--ink); margin: 16px 0 0; }
   .chart { width: 100%; min-height: 340px; }
-  .note { font-size: 12.5px; color: var(--muted); margin: 2px 0 0; }
-  .reading { font-size: 14px; color: var(--text-2); margin: 6px 0 0; }
-  .hyp { display: grid; grid-template-columns: 110px 1fr; gap: 2px 12px; font-size: 14px; margin: 8px 0; }
-  .hyp dt { color: var(--muted); }
+  .note { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+  .reading { font-size: 14.5px; color: var(--text-2); margin: 8px 0 0; }
+  .hyp { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; font-size: 14.5px; margin: 10px 0; background: var(--cream); border-radius: 16px; padding: 12px 14px; }
+  .hyp dt { color: var(--ink); font-weight: 700; }
   .hyp dd { margin: 0; }
-  .result { background: var(--hl); border-radius: 8px; padding: 10px 14px; margin: 10px 0; font-size: 14px; }
+  .result { background: var(--hl); border-left: 6px solid var(--rasp); border-radius: 14px; padding: 12px 16px; margin: 12px 0; font-size: 14.5px; }
   .result b { font-variant-numeric: tabular-nums; }
-  .verdict { font-weight: 650; }
+  .verdict { font-weight: 800; }
   .verdict.yes { color: var(--good); } .verdict.no { color: var(--bad); }
-  table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
-  th { color: var(--text-2); font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { color: var(--ink); font-weight: 700; background: var(--cream); }
+  thead th:first-child { border-radius: 10px 0 0 10px; } thead th:last-child { border-radius: 0 10px 10px 0; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .scroll { overflow-x: auto; }
-  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--hl); white-space: nowrap; }
+  .pill { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--sun); color: #5a0b1f; white-space: nowrap; }
   ul.tight { margin: 6px 0; padding-left: 20px; }
+  ul.tight li { margin: 4px 0; }
   #loading { color: var(--muted); }
+  code { background: var(--cream); padding: 1px 6px; border-radius: 6px; }
   @media (max-width: 640px) {
     .hyp { grid-template-columns: 1fr; }
     .card { padding: 14px; }
-    h1 { font-size: 23px; }
+    h1 { font-size: 26px; }
   }
 </style>
 </head>
 <body>
-<main>
-  <p class="note"><a href="index.html">← Retour à la carte</a></p>
+<header class="hero"><div class="hero-in">
+  <a class="back" href="recherche.html">← Retour à la carte</a> <a class="back" href="index.html" style="margin-left:6px">Accueil Ehpadvisor</a>
   <h1>Les EHPAD de France en chiffres</h1>
   <p class="lead">Analyse statistique des données du site, de la source à la preuve : décrire, joindre, tester, expliquer.
-    Une ligne = un EHPAD (clé : numéro FINESS géographique). Tous les calculs sont refaits à l'ouverture de la page à partir de <code>ehpad.js</code>.</p>
-  <p id="loading">Calcul en cours…</p>
+    Une ligne = un EHPAD (clé : numéro FINESS géographique). Tous les calculs sont refaits à l'ouverture de la page à partir de <code style="background:rgba(255,255,255,.15)">ehpad.js</code>.</p>
   <nav class="toc">
     <a href="#sources">1. Sources</a><a href="#preparation">2. Préparation</a><a href="#description">3. Description</a>
     <a href="#jointure">4. Jointure départementale</a><a href="#tests">5. Tests d'hypothèses</a>
     <a href="#regression">6. Régression</a><a href="#departements">7. HAS par département</a><a href="#limites">8. Limites</a>
   </nav>
+</div></header>
+<main>
+  <p id="loading">Calcul en cours…</p>
 
   <h2 id="sources">1. Les sources</h2>
   <div class="card scroll">
@@ -168,7 +200,7 @@ function layout(extra = {}) {
   const ink = css("--text-2"), grid = css("--grid");
   return Object.assign({
     paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-    font: { family: 'system-ui, -apple-system, "Segoe UI", sans-serif', size: 12.5, color: ink },
+    font: { family: 'Lato, system-ui, sans-serif', size: 13, color: ink },
     margin: { l: 64, r: 16, t: 12, b: 52 },
     xaxis: { gridcolor: grid, zerolinecolor: css("--axis"), linecolor: css("--axis"), automargin: true },
     yaxis: { gridcolor: grid, zerolinecolor: css("--axis"), linecolor: css("--axis"), automargin: true },
@@ -244,7 +276,7 @@ function renderDescription() {
   const logSkew = S.skewness(prices.map(Math.log));
   $("t-hist").textContent = `La moitié des EHPAD coûtent moins de ${eur(Math.round(p.median / 10) * 10)} par mois ; quelques établissements très chers tirent la moyenne à ${eur(Math.round(p.mean / 10) * 10)}`;
   plot("c-hist", [{
-    type: "histogram", x: prices, xbins: { size: 100 }, marker: { color: css("--s1"), line: { color: css("--surface"), width: 1 } },
+    type: "histogram", x: prices, xbins: { size: 100 }, marker: { color: css("--single"), line: { color: css("--surface"), width: 1 } },
     hovertemplate: "%{x} €/mois<br>%{y} EHPAD<extra></extra>", name: "EHPAD",
   }], {
     xaxis: { title: { text: "Prix mensuel estimé (€)" }, gridcolor: css("--grid"), range: [1000, 6000] },
@@ -300,7 +332,7 @@ function renderJoin() {
       Résultat valable entre départements seulement (erreur écologique).</p>`;
   plot("c-join", [{
     type: "scatter", mode: "markers", x: deps.map(d => d.tx), y: deps.map(d => d.prixMed),
-    text: deps.map(d => depName(d.dep)), marker: { size: 9, color: css("--s1"), line: { color: css("--surface"), width: 2 } },
+    text: deps.map(d => depName(d.dep)), marker: { size: 9, color: css("--single"), line: { color: css("--surface"), width: 2 } },
     hovertemplate: "<b>%{text}</b><br>%{x:.0f} places pour 1 000<br>prix médian %{y:,.0f} €<extra></extra>",
   }], { xaxis: { title: { text: "Places pour 1 000 habitants de 75 ans et plus" }, gridcolor: css("--grid") },
         yaxis: { title: { text: "Prix médian (€/mois)" }, gridcolor: css("--grid") }, showlegend: false });
@@ -332,7 +364,7 @@ function chartBlock(id, title, note) {
 
 function boxes(id, groups, colors, ytitle, extra = {}) {
   plot(id, groups.map(g => ({
-    type: "box", y: g.values, name: g.name, marker: { color: colors[g.key] || css("--s1"), size: 3, opacity: 0.4 },
+    type: "box", y: g.values, name: g.name, marker: { color: colors[g.key] || css("--single"), size: 3, opacity: 0.4 },
     line: { width: 1.5 }, boxpoints: "suspectedoutliers", boxmean: false, hoverinfo: "y",
   })), Object.assign({ yaxis: { title: { text: ytitle }, gridcolor: css("--grid") }, showlegend: false }, extra));
 }
@@ -392,7 +424,7 @@ function runTests() {
         `Source : CNSA et FINESS. n = ${nf(a.length)} habilités, ${nf(b.length)} non habilités.`)}
       <p class="reading">Lecture : r = ${nf(t.r, 2)} : en tirant au hasard un EHPAD habilité et un non habilité, le premier est le moins cher dans environ ${nf(100 * (1 - t.r) / 2)} % des cas.</p>`);
     boxes("c-t2", [{ values: a, name: "Habilité", key: "a" }, { values: b, name: "Non habilité", key: "b" }],
-      { a: col.pub, b: col.pnl }, "Prix mensuel estimé (€)", { yaxis: { range: [1000, 6000], title: { text: "Prix mensuel estimé (€)" }, gridcolor: css("--grid") } });
+      { a: css("--o2"), b: css("--single") }, "Prix mensuel estimé (€)", { yaxis: { range: [1000, 6000], title: { text: "Prix mensuel estimé (€)" }, gridcolor: css("--grid") } });
   }
 
   // Test 3 : niveau HAS selon le statut
@@ -498,7 +530,7 @@ function runTests() {
       ${chartBlock("c-t7", t.rho > 0.1 ? "Absentéisme et turnover vont de pair : deux signaux d'un même malaise des équipes" : "Absentéisme et turnover sont peu liés : deux indicateurs complémentaires",
         `Source : annuaire officiel (données 2024). n = ${nf(d.length)} EHPAD. Axes limités à 60 %.`)}`);
     plot("c-t7", [{ type: "scattergl", mode: "markers", x: d.map(r => r.abs), y: d.map(r => r.rot), text: d.map(r => r.n),
-      marker: { color: css("--s1"), size: 5, opacity: 0.35 }, hovertemplate: "%{text}<br>absentéisme %{x:.1f} %<br>turnover %{y:.1f} %<extra></extra>" }],
+      marker: { color: css("--single"), size: 5, opacity: 0.35 }, hovertemplate: "%{text}<br>absentéisme %{x:.1f} %<br>turnover %{y:.1f} %<extra></extra>" }],
       { xaxis: { title: { text: "Absentéisme (%)" }, range: [0, 60], gridcolor: css("--grid") },
         yaxis: { title: { text: "Turnover (%)" }, range: [0, 60], gridcolor: css("--grid") }, showlegend: false });
   }
@@ -582,7 +614,7 @@ function runMoreTests() {
       <p class="reading">Lecture : places médianes ${nf(S.median(a))} avec infirmier de nuit contre ${nf(S.median(b))} sans (effet ${t.mag}, r = ${nf(t.r, 2)}).
         Un poste d'infirmier de nuit coûte autant pour 50 que pour 120 résidents : les grands établissements l'amortissent plus facilement (économies d'échelle).
         Attention : la taille est aussi liée au statut (les EHPAD publics hospitaliers sont souvent grands), ce test ne sépare pas les deux effets.</p>`);
-    plot("c-t12", [{ type: "bar", x: classes.map(c => c[2]), y: pct.map(c => c.p), marker: { color: css("--s1") },
+    plot("c-t12", [{ type: "bar", x: classes.map(c => c[2]), y: pct.map(c => c.p), marker: { color: css("--single") },
       text: pct.map(c => nf(c.p) + " %"), textposition: "outside", hovertemplate: "%{x} : %{y:.1f} %<extra></extra>" }],
       { yaxis: { title: { text: "Part des EHPAD avec infirmier de nuit" }, ticksuffix: " %", gridcolor: css("--grid"), rangemode: "tozero" },
         xaxis: { title: { text: "Places en hébergement permanent" }, tickangle: 0 }, showlegend: false });
@@ -634,7 +666,7 @@ function renderRegression() {
   const cs = fe.coefs;
   plot("c-reg", [{ type: "scatter", mode: "markers", y: cs.map(c => c.name), x: cs.map(c => pct(c.b)),
     error_x: { type: "data", symmetric: false, array: cs.map(c => pct(c.b + 1.96 * c.se) - pct(c.b)), arrayminus: cs.map(c => pct(c.b) - pct(c.b - 1.96 * c.se)), color: css("--text-2"), thickness: 1.5, width: 0 },
-    marker: { color: css("--s1"), size: 10, line: { color: css("--surface"), width: 2 } }, hovertemplate: "%{y} : %{x:+.1f} %<extra></extra>" }],
+    marker: { color: css("--single"), size: 10, line: { color: css("--surface"), width: 2 } }, hovertemplate: "%{y} : %{x:+.1f} %<extra></extra>" }],
     { xaxis: { title: { text: "Effet sur le prix (%)" }, ticksuffix: " %", zeroline: true, zerolinewidth: 2, gridcolor: css("--grid") },
       yaxis: { autorange: "reversed", gridcolor: "rgba(0,0,0,0)" }, margin: { l: 210, r: 16, t: 12, b: 48 }, showlegend: false, height: 340 });
 }

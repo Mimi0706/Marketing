@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<title>Ehpadvisor · Carte et comparateur des EHPAD</title>
+<meta name="description" content="Ehpadvisor, la carte des EHPAD de France : prix, qualité HAS, personnel et places, pour choisir un établissement pour un proche.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Open+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    /* Direction artistique : bordeaux, framboise, soleil, crème */
+    --ink: #5a0b1f; --ink-2: #7a1530; --rasp: #dc2755; --rasp-hover: #bc1c47; --sun: #fbd93a; --orange: #f28a10;
+    --page: #fdf3d0; --surface: #ffffff; --surface-2: #fff8dd; --cream: #fff3c4; --peach: #fde4cf;
+    --text: #2b1a1e; --text-2: #5b4a4e; --muted: #86767a; --border: #f0dfb0; --focus: #2a78d6;
+    --accent: var(--rasp); --accent-soft: #fde3ea;
+    --mapbg: #fbe1cc; --land: #fff8e6; --land-hover: #fff0bf; --land-line: #efcf9c; --land-active: #ffe58a; --frame: #e8b98f;
+    /* Données : prix (une teinte framboise), note HAS (une teinte vert canard), statut (catégories validées) */
+    --p1: #f6a9be; --p2: #e8557f; --p3: #b51e4a; --p4: #5a0b1f; --none: #c9b8a8;
+    --q1: #0d4a47; --q2: #1f7f78; --q3: #5fb3a9; --q4: #a9dcd3;
+    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
+    --good: #0a7a32; --bad: #c0392b; --star: #f2a900;
+    --shadow: 0 2px 4px rgba(90,11,31,.06), 0 8px 24px rgba(90,11,31,.08);
+    --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --ink: #ffb3c6; --ink-2: #ff8fab; --rasp: #ff5c87; --rasp-hover: #ff7a9c; --sun: #f7cf33; --orange: #f39a2e;
+      --page: #1b0f13; --surface: #2a171d; --surface-2: #331d24; --cream: #3a2618; --peach: #2f1a1f;
+      --text: #f7ecea; --text-2: #d7c4c3; --muted: #a8918f; --border: #4a2d34; --focus: #6da7ec;
+      --accent-soft: #4a1f2c;
+      --mapbg: #241318; --land: #3a242a; --land-hover: #4a2f36; --land-line: #1b0f13; --land-active: #5a3a1f; --frame: #5a3a40;
+      --p1: #f9c2d1; --p2: #f07a9c; --p3: #d63a66; --p4: #9b1840; --none: #6f5a5e;
+      --q1: #7fd6c9; --q2: #45b3a6; --q3: #23867c; --q4: #145a54;
+      --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+      --good: #4fd17a; --bad: #ff7b6b; --star: #f7cf33;
+      --shadow: 0 2px 4px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ink: #ffb3c6; --ink-2: #ff8fab; --rasp: #ff5c87; --rasp-hover: #ff7a9c; --sun: #f7cf33; --orange: #f39a2e;
+    --page: #1b0f13; --surface: #2a171d; --surface-2: #331d24; --cream: #3a2618; --peach: #2f1a1f;
+    --text: #f7ecea; --text-2: #d7c4c3; --muted: #a8918f; --border: #4a2d34; --focus: #6da7ec;
+    --accent-soft: #4a1f2c;
+    --mapbg: #241318; --land: #3a242a; --land-hover: #4a2f36; --land-line: #1b0f13; --land-active: #5a3a1f; --frame: #5a3a40;
+    --p1: #f9c2d1; --p2: #f07a9c; --p3: #d63a66; --p4: #9b1840; --none: #6f5a5e;
+    --q1: #7fd6c9; --q2: #45b3a6; --q3: #23867c; --q4: #145a54;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+    --good: #4fd17a; --bad: #ff7b6b; --star: #f7cf33;
+    --shadow: 0 2px 4px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--page); color: var(--text); font: 15.5px/1.5 Lato, system-ui, -apple-system, "Segoe UI", sans-serif;
+         display: grid; grid-template-rows: auto 1fr; height: 100dvh; overflow: hidden; }
+  h1, h2, h3, .brand b, .price-big, .kpi .v, .results-head .n b { font-family: "Open Sans", system-ui, sans-serif; }
+  a { color: var(--rasp); }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- En-tête ---------- */
+  .topbar { display: flex; align-items: center; gap: 16px; padding: 10px 22px; background: var(--cream); border-bottom: 3px solid var(--sun); position: relative; z-index: 5; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; text-decoration: none; color: var(--ink); }
+  .brand-logo { width: 40px; height: 40px; display: block; flex: none; filter: drop-shadow(0 2px 4px rgba(90,11,31,.25)); }
+  .brand-mark { width: 40px; height: 40px; border-radius: 14px; background: var(--ink); display: grid; place-items: center; color: #fff; position: relative; overflow: hidden; }
+  .brand-mark::after { content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--sun); right: -8px; bottom: -8px; }
+  .brand-mark svg { position: relative; z-index: 1; }
+  .brand b { font-size: 19px; font-weight: 800; display: block; line-height: 1.1; letter-spacing: -.01em; }
+  .brand small { color: var(--text-2); font-size: 13px; }
+  .brand-accent { color: var(--rasp); }
+  .home-hint { display: inline-flex; align-items: center; gap: 3px; color: var(--rasp) !important; font-weight: 700; white-space: nowrap; }
+  .brand:hover .home-hint { text-decoration: underline; }
+  .topnav { display: flex; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--ink);
+         background: var(--surface); cursor: pointer; text-decoration: none; color: var(--ink); font-size: 14.5px; font-weight: 700; white-space: nowrap;
+         transition: background .15s, transform .15s, box-shadow .15s; }
+  .btn:hover { background: var(--surface-2); transform: translateY(-1px); }
+  .btn.primary { background: var(--rasp); border-color: var(--rasp); color: #fff; box-shadow: 0 4px 12px rgba(220,39,85,.28); }
+  .btn.primary:hover { background: var(--rasp-hover); border-color: var(--rasp-hover); }
+  .btn.ghost { border-color: transparent; background: transparent; }
+  .btn.ghost:hover { background: rgba(90,11,31,.07); }
+  #open-compare { background: var(--rasp); border-color: var(--rasp); color: #fff; }
+  #open-compare:hover { background: var(--rasp-hover); }
+  .btn .count { background: var(--sun); color: var(--ink); border-radius: 99px; font-size: 12.5px; font-weight: 800; padding: 0 8px; min-width: 22px; text-align: center; }
+  .count.bump { animation: bump .45s ease; }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
+  .btn svg { flex: none; }
+
+  /* ---------- Mise en page ---------- */
+  .app { display: grid; grid-template-columns: 430px 1fr; min-height: 0; }
+  .panel { background: var(--page); display: flex; flex-direction: column; min-height: 0; position: relative; z-index: 2; box-shadow: 6px 0 24px rgba(90,11,31,.08); }
+  .panel-scroll { overflow-y: auto; flex: 1; min-height: 0; }
+
+  /* ---------- Bandeau de recherche ---------- */
+  .search { background: var(--page); }
+  .hero { background: var(--ink); color: #fff; padding: 20px 20px 18px; position: relative; overflow: hidden; border-radius: 0 0 28px 28px; }
+  .hero::before, .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+  .hero::before { width: 150px; height: 150px; background: var(--sun); right: -60px; top: -70px; }
+  .hero::after { width: 90px; height: 90px; background: var(--orange); right: 46px; top: -58px; opacity: .95; }
+  .hero h1 { margin: 0 0 2px; font-size: 25px; font-weight: 800; line-height: 1.15; position: relative; max-width: 300px; }
+  .hero p { margin: 0 0 14px; font-size: 14.5px; opacity: .9; position: relative; }
+  .field { position: relative; }
+  .field svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--ink); pointer-events: none; }
+  .input { width: 100%; height: 50px; padding: 0 44px 0 46px; border: 0; border-radius: 999px; background: #fff; color: #2b1a1e; font-size: 15.5px;
+           box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .input::placeholder { color: #8a787c; }
+  .clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: var(--surface-2); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; color: #5a0b1f; }
+  .filters { padding: 14px 16px 12px; }
+  .select { width: 100%; height: 44px; padding: 0 14px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); font-weight: 700; }
+  .select:hover { border-color: var(--sun); }
+  .near { background: var(--cream); border-radius: 16px; padding: 10px 12px 6px; margin-bottom: 10px; }
+  .near-head { display: flex; justify-content: space-between; align-items: baseline; font: 800 14px "Open Sans", system-ui, sans-serif; color: var(--ink); margin-bottom: 6px; }
+  .near-head output { color: var(--rasp); font-size: 16px; }
+  .near-field { position: relative; }
+  .near-field svg { position: absolute; left: 13px; top: 14px; color: var(--ink); pointer-events: none; }
+  .near-field .select { padding-left: 36px; }
+  .near input[type=range] { width: 100%; accent-color: var(--rasp); margin: 8px 0 0; cursor: pointer; }
+  .near.off input[type=range], .near.off output { opacity: .45; }
+  .ac { list-style: none; margin: 6px 0 0; padding: 6px; position: absolute; left: 0; right: 0; top: 100%; z-index: 30; background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); max-height: 260px; overflow: auto; }
+  .ac li { padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 14.5px; }
+  .ac li span { color: var(--muted); font-size: 13px; }
+  .ac li[aria-selected="true"], .ac li:hover { background: var(--cream); }
+  .ac .ac-empty { color: var(--muted); cursor: default; }
+  .dist { color: var(--ink); font-weight: 800; }
+  .radius-circle { fill: var(--sun); fill-opacity: .18; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .center-pin { fill: var(--ink); stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .price-range { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
+  .price-range legend, .group-title { display: flex; align-items: center; gap: 6px; padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 800; color: var(--ink); font-family: "Open Sans", system-ui, sans-serif; }
+  .range-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+  .dash { color: var(--muted); font-weight: 700; }
+  .money { position: relative; display: block; }
+  .money span { position: absolute; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--muted); pointer-events: none; font-weight: 700; }
+  .money span:first-child { left: 14px; }
+  .money .unit { right: 14px; }
+  .money input { width: 100%; height: 44px; padding: 0 28px 0 48px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); font-weight: 700;
+                 font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+  .money input:focus, .select:focus { border-color: var(--rasp); outline: none; }
+  .money input::placeholder { color: var(--muted); opacity: .6; font-weight: 400; }
+  .money input::-webkit-inner-spin-button, .money input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .money input[aria-invalid="true"] { border-color: var(--bad); }
+  .field-error { color: var(--bad); font-size: 13px; font-weight: 700; margin: 6px 0 0; }
+  .more-toggle { margin-top: 12px; width: 100%; justify-content: space-between; background: var(--cream); border-color: var(--cream); }
+  .more-toggle:hover { background: var(--sun); border-color: var(--sun); }
+  .more-toggle svg { transition: transform .2s; }
+  .more { display: none; padding: 4px 2px 2px; }
+  .more.open { display: block; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .group { margin-top: 14px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .toggle { border: 2px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 5px 14px; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 36px; transition: background .15s, border-color .15s; }
+  .toggle:hover { border-color: var(--sun); }
+  .toggle[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .checks { display: grid; gap: 6px; }
+  .check { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; font-size: 14.5px; background: var(--cream); border-radius: 14px; border: 2px solid transparent; transition: border-color .15s; }
+  .check:hover { border-color: var(--sun); }
+  .check:has(input:checked) { background: var(--surface); border-color: var(--ink); font-weight: 700; }
+  .check input { width: 19px; height: 19px; accent-color: var(--rasp); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 16px 0; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--ink); color: #fff; border: 0; border-radius: 999px; padding: 5px 8px 5px 13px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .chip:hover { background: var(--ink-2); }
+  .chip span { font-size: 16px; line-height: 1; padding: 0 3px; }
+  .chip.clear-all { background: none; color: var(--rasp); text-decoration: underline; padding-left: 4px; }
+
+  .results-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px 10px; }
+  .results-head .n { font-size: 14.5px; color: var(--text-2); }
+  .results-head .n b { color: var(--ink); font-size: 22px; font-weight: 800; }
+  .results-head .select { width: auto; height: 38px; font-size: 13.5px; }
+
+  /* ---------- Cartes de résultats ---------- */
+  .list { list-style: none; margin: 0; padding: 0 14px 18px; display: grid; gap: 10px; }
+  .item { background: var(--surface); border: 2px solid transparent; border-radius: var(--radius); padding: 14px 14px 14px 18px; cursor: pointer; position: relative; overflow: hidden;
+          box-shadow: var(--shadow); transition: transform .15s, border-color .15s, box-shadow .15s; }
+  .item::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 5px; border-radius: 0 4px 4px 0; background: var(--sun); }
+  .item:hover, .item.hover { transform: translateY(-2px); border-color: var(--sun); box-shadow: 0 10px 28px rgba(90,11,31,.14); }
+  .item h3 { font-size: 15.5px; font-weight: 800; color: var(--ink); margin: 0 38px 2px 0; line-height: 1.3; }
+  .item .where { font-size: 13.5px; color: var(--muted); }
+  .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 10px; font-size: 13.5px; color: var(--text-2); }
+  .price-big { font-size: 19px; font-weight: 800; color: var(--rasp); font-variant-numeric: tabular-nums; }
+  .price-big small { font-size: 12.5px; font-weight: 700; color: var(--muted); font-family: Lato, sans-serif; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 10px 3px 4px; background: var(--cream); color: var(--text-2); white-space: nowrap; }
+  .badge:not(:has(.lvl)) { padding-left: 10px; }
+  .lvl { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-weight: 800; font-size: 12px; color: #fff; font-family: "Open Sans", sans-serif; }
+  .lvl-A { background: #0d4a47; } .lvl-B { background: #1f7f78; } .lvl-C { background: #5fb3a9; color: #0d3836; } .lvl-D { background: #a9dcd3; color: #0d3836; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 2px var(--surface); }
+  .star { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--surface-2); cursor: pointer; color: var(--ink); display: grid; place-items: center; transition: transform .15s; }
+  .star:hover { transform: scale(1.1); background: var(--cream); }
+  .star[aria-pressed="true"] { color: var(--star); background: #fff3c4; }
+  .star[aria-pressed="true"] svg, [data-star][aria-pressed="true"] svg { fill: var(--star); stroke: var(--ink); }
+  .load-more { margin: 4px 14px 22px; width: calc(100% - 28px); justify-content: center; }
+  .empty { text-align: center; padding: 30px 22px; color: var(--text-2); background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .empty b { display: block; color: var(--ink); font-size: 18px; font-family: "Open Sans", sans-serif; margin-bottom: 6px; }
+  .empty .btn { margin: 12px 4px 0; }
+
+  .guide { margin: 0 14px 12px; padding: 16px 18px; background: var(--sun); color: #2b1a1e; border-radius: var(--radius); font-size: 14.5px; position: relative; overflow: hidden; }
+  .guide::after { content: ""; position: absolute; width: 90px; height: 90px; border-radius: 50%; background: var(--orange); right: -34px; bottom: -40px; }
+  .guide b { font-family: "Open Sans", sans-serif; font-weight: 800; font-size: 16px; color: #5a0b1f; }
+  .guide ol { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: step; position: relative; z-index: 1; }
+  .guide li { margin: 6px 0; padding-left: 34px; position: relative; counter-increment: step; }
+  .guide li::before { content: counter(step); position: absolute; left: 0; top: -1px; width: 24px; height: 24px; border-radius: 50%; background: #5a0b1f; color: #fff;
+                      display: grid; place-items: center; font: 800 13px "Open Sans", sans-serif; }
+  .guide .close { position: absolute; top: 8px; right: 8px; z-index: 1; color: #5a0b1f; }
+
+  /* ---------- Fiche détaillée ---------- */
+  .detail { padding: 0 0 30px; }
+  .detail-head { background: var(--ink); color: #fff; padding: 12px 20px 20px; border-radius: 0 0 28px 28px; position: relative; overflow: hidden; }
+  .detail-head::after { content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%; background: var(--sun); right: -50px; bottom: -60px; }
+  .detail-head .back { color: #fff; margin-left: -10px; }
+  .detail-head .back:hover { background: rgba(255,255,255,.12); }
+  .detail h2 { font-size: 23px; font-weight: 800; line-height: 1.2; margin: 8px 0 6px; position: relative; z-index: 1; }
+  .detail-head .addr { color: rgba(255,255,255,.88); font-size: 14.5px; margin: 0; position: relative; z-index: 1; }
+  .detail-head .who { font-size: 13.5px; color: rgba(255,255,255,.75); margin: 4px 0 0; position: relative; z-index: 1; }
+  .detail-body { padding: 0 16px; }
+  .head-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; position: relative; z-index: 1; }
+  .head-btn { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.55); color: #fff; }
+  .head-btn:hover { background: rgba(255,255,255,.22); }
+  .head-btn[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); color: #5a0b1f; }
+  .head-btn[aria-pressed="true"] svg { fill: #5a0b1f; stroke: #5a0b1f; }
+  .kpi .v-txt { font-size: 16px; line-height: 1.25; }
+  .acc { display: grid; gap: 10px; margin-top: 16px; }
+  .acc-item { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; border-left: 6px solid var(--border); transition: border-color .15s; }
+  .acc-item.open { border-left-color: var(--sun); }
+  .acc-h { margin: 0; }
+  .acc-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border: 0; background: none; cursor: pointer;
+             font: 800 16px "Open Sans", system-ui, sans-serif; color: var(--ink); text-align: left; }
+  .acc-btn:hover { background: var(--surface-2); }
+  .acc-chev { flex: none; transition: transform .2s; color: var(--rasp); }
+  .acc-btn[aria-expanded="true"] .acc-chev { transform: rotate(180deg); }
+  .acc-p { padding: 0 16px 16px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; }
+  .tab { border: 2px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 14px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .tab:hover { border-color: var(--sun); }
+  .tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .tab-panel { margin-top: 10px; }
+  .th-title { font: 800 13px "Open Sans", system-ui, sans-serif; color: var(--ink); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 4px; }
+  .q-head { display: flex; align-items: center; gap: 12px; }
+  .lvl-big { width: 44px; height: 44px; font-size: 22px; flex: none; }
+  .yes { color: var(--good); font-weight: 800; } .no { color: var(--muted); }
+  .gmp { display: flex; align-items: center; gap: 14px; }
+  .gmp-v { font: 800 34px "Open Sans", system-ui, sans-serif; color: var(--ink); background: var(--cream); border-radius: 16px; padding: 4px 14px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 6px; }
+  .kpi { background: var(--surface); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); border-top: 5px solid var(--sun); }
+  .kpi:nth-child(2) { border-top-color: var(--q2); } .kpi:nth-child(3) { border-top-color: var(--orange); } .kpi:nth-child(4) { border-top-color: var(--rasp); }
+  .kpi .k { font-size: 12.5px; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 4px; text-transform: uppercase; letter-spacing: .03em; }
+  .kpi .v { font-size: 21px; font-weight: 800; color: var(--ink); margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+  .kpi .s { font-size: 12.5px; color: var(--text-2); }
+  .sec { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); margin-top: 12px; padding: 14px 16px; }
+  .sec h3 { font-size: 16px; font-weight: 800; color: var(--ink); margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+  .sec h3::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--sun); flex: none; }
+  .kv { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .kv td { padding: 7px 0; border-bottom: 1px dashed var(--border); vertical-align: top; }
+  .kv tr:last-child td { border-bottom: 0; }
+  .kv td:last-child { text-align: right; padding-left: 12px; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .kv .sub td { color: var(--text-2); font-size: 13.5px; font-weight: 400; }
+  .kv td[colspan] { text-align: left; padding-left: 0; }
+  .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .cmp { display: block; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+  .cmp.good { color: var(--good); } .cmp.bad { color: var(--bad); }
+  .themes summary { cursor: pointer; color: var(--rasp); font-size: 14px; font-weight: 700; margin-top: 8px; }
+  .th { display: grid; grid-template-columns: 1fr 80px 30px; gap: 8px; align-items: center; font-size: 13.5px; margin-top: 6px; }
+  .bar { height: 9px; background: var(--cream); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--q3), var(--q1)); border-radius: 99px; }
+  .th span:last-child { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; font-weight: 700; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tip { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--sun); color: #5a0b1f; border: 0;
+         font-size: 11.5px; font-weight: 800; cursor: help; position: relative; flex: none; font-family: "Open Sans", sans-serif; }
+  .tip:hover::after, .tip:focus::after { content: attr(data-tip); position: absolute; z-index: 30; left: 50%; top: calc(100% + 8px); transform: translateX(-50%);
+         width: 250px; padding: 10px 12px; border-radius: 14px; background: #5a0b1f; color: #fff; font: 400 13px/1.45 Lato, system-ui, sans-serif; text-transform: none; letter-spacing: 0; box-shadow: var(--shadow); }
+
+  /* ---------- Barre de filtres au-dessus de la carte ---------- */
+  .app { grid-template-rows: auto 1fr; grid-template-areas: "panel bar" "panel map"; }
+  .panel { grid-area: panel; }
+  .mapwrap { grid-area: map; }
+  .fbar { grid-area: bar; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--page); border-bottom: 2px solid var(--border); position: relative; z-index: 6; flex-wrap: wrap; }
+  .fb { position: relative; }
+  .fb-btn { display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 6px 12px 6px 14px; border-radius: 16px; border: 2px solid var(--border);
+            background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; box-shadow: 0 2px 6px rgba(90,11,31,.06); transition: border-color .15s, transform .15s; }
+  .fb-btn:hover { border-color: var(--sun); transform: translateY(-1px); }
+  .fb-btn[aria-expanded="true"] { border-color: var(--ink); }
+  .fb-btn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .fb-btn.on .fb-k { color: rgba(255,255,255,.75); }
+  .fb-txt { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+  .fb-k { white-space: nowrap; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .fb-v { font: 800 14.5px "Open Sans", system-ui, sans-serif; white-space: nowrap; max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+  .fb-btn .chev { transition: transform .2s; flex: none; }
+  .fb-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .fb-reset { border: 0; background: none; color: var(--rasp); font-weight: 800; text-decoration: underline; cursor: pointer; padding: 8px; }
+  .pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 40; width: 340px; background: var(--surface); border-radius: 20px; box-shadow: 0 14px 40px rgba(43,10,20,.22);
+         padding: 16px; border-top: 5px solid var(--sun); }
+  .pop-wide { width: 400px; }
+  .pop-help { margin: -2px 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
+  .pop-help b { color: var(--ink); }
+  .fb:nth-of-type(n+3) .pop { left: auto; right: 0; }   /* les derniers panneaux s'ouvrent vers la gauche */
+  .pop-label { display: block; font: 800 14px "Open Sans", system-ui, sans-serif; color: var(--ink); margin: 12px 0 6px; }
+  .pop .near { margin-bottom: 0; }
+  .pop-foot { margin-top: 14px; display: flex; justify-content: flex-end; }
+  .pop-go { width: 100%; justify-content: center; }
+  .seg-col { flex-direction: column; align-items: stretch; }
+  .seg-col .toggle { display: flex; align-items: center; gap: 6px; text-align: left; border-radius: 14px; min-height: 44px; padding: 8px 14px; }
+  .toggle .lvl { width: 20px; height: 20px; font-size: 11px; }
+  /* ---------- Carte ---------- */
+  .mapwrap { position: relative; min-width: 0; min-height: 0; background: var(--mapbg); overflow: hidden; }
+  .mapwrap::before, .mapwrap::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+  .mapwrap::before { width: 340px; height: 340px; background: var(--sun); opacity: .55; left: -170px; bottom: -170px; }
+  .mapwrap::after { width: 220px; height: 220px; background: var(--orange); opacity: .28; right: -90px; top: -90px; }
+  #map { width: 100%; height: 100%; display: block; touch-action: none; position: relative; z-index: 1; }
+  .dep { fill: var(--land); stroke: var(--land-line); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .15s; }
+  .dep:hover { fill: var(--land-hover); }
+  .dep.active { fill: var(--land-active); stroke: var(--ink); stroke-width: 2.5; }
+  .frame { fill: var(--land); fill-opacity: .35; stroke: var(--frame); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .pt { r: var(--r, 2.4px); stroke: rgba(255,255,255,.9); stroke-width: .7; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .pt.hl { r: calc(var(--r, 2.4px) * 1.7); stroke: var(--ink); stroke-width: 1.8; }
+  .pt.sel { r: calc(var(--r, 2.4px) * 1.9); stroke: var(--ink); stroke-width: 2.5; }
+  .city circle { fill: var(--ink); }
+  .city text, .deplabel { font: 700 11px Lato, system-ui, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--land); stroke-width: 3px; pointer-events: none; }
+  .deplabel { font-weight: 400; fill: var(--muted); }
+  .inset-label { font: 800 11.5px "Open Sans", system-ui, sans-serif; fill: var(--ink); }
+  .map-ui { position: absolute; display: flex; gap: 8px; z-index: 3; }
+  .zoom { top: 16px; right: 16px; flex-direction: column; }
+  .zoom button { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: var(--shadow); font-size: 20px; font-weight: 800; display: grid; place-items: center; transition: transform .15s; }
+  .zoom button:hover { transform: scale(1.08); background: var(--sun); }
+  .legend { right: 16px; bottom: 16px; flex-direction: column; background: var(--surface); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); font-size: 13.5px; max-width: calc(100% - 32px); }
+  .legend .seg .toggle { padding: 3px 12px; min-height: 32px; font-size: 13px; }
+  .legend ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+  .legend li { display: flex; align-items: center; gap: 8px; }
+  .legend li .n { color: var(--muted); margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; font-weight: 700; }
+  /* Bandeau « reste à charge » : rappelle ce que représentent les montants affichés */
+  .rac { top: 12px; left: 12px; right: 70px; justify-content: center; pointer-events: none; }
+  .rac-box { text-align: center; background: var(--rasp); color: #fff; border-radius: 18px; padding: 10px 22px 11px; box-shadow: 0 10px 28px rgba(0,0,0,.28);
+             border: 3px solid var(--sun); max-width: 640px; }
+  .rac-box .big { display: block; font: 800 clamp(17px, 2.3vw, 23px)/1.2 "Open Sans", system-ui, sans-serif; letter-spacing: -.01em; }
+  .rac-box .big em { font-style: normal; color: var(--sun); }
+  .rac-box .small { display: block; margin-top: 3px; font-size: 13px; font-weight: 700; opacity: .9; }
+  .rac-box.full { background: var(--ink); }
+  .rac-note { margin: 0 16px 10px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--rasp) 10%, var(--surface)); border-left: 5px solid var(--rasp); font-size: 13.5px; line-height: 1.4; }
+  .rac-note.full { background: color-mix(in srgb, var(--sun) 22%, var(--surface)); border-left-color: var(--sun); }
+  .rac-tag { display: block; font-size: 11.5px; font-weight: 700; color: var(--rasp); text-transform: uppercase; letter-spacing: .03em; }
+  .kpi.rac-kpi { border-top-color: var(--rasp); }
+  .detail .rac-note { margin: 10px 0 6px; }
+  .linkbtn { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--rasp); text-decoration: underline; cursor: pointer; }
+  .rac-calc { margin: 6px 0 0; font-variant-numeric: tabular-nums; }
+  .rac-calc td { padding: 1px 0; } .rac-calc td:last-child { text-align: right; padding-left: 16px; font-weight: 700; white-space: nowrap; }
+  .rac-calc tr.tot td { border-top: 1px solid var(--border); padding-top: 4px; color: var(--ink); }
+  .revenu-field { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .revenu-field .money input { padding-left: 78px; }
+  .hint { top: 80px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 999px; padding: 8px 16px; font-size: 13.5px; font-weight: 700; box-shadow: var(--shadow); white-space: nowrap; }
+  .tooltip { position: absolute; pointer-events: none; z-index: 20; background: var(--surface); border-radius: 14px; padding: 10px 12px; border-left: 5px solid var(--sun);
+             box-shadow: var(--shadow); font-size: 13.5px; max-width: 270px; opacity: 0; transition: opacity .08s; }
+  .tooltip b { display: block; font-size: 14px; color: var(--ink); font-family: "Open Sans", sans-serif; }
+  /* Carte Leaflet */
+  .leaflet-container { background: var(--mapbg); font: 13px Lato, system-ui, sans-serif; }
+  .tiles-dark { filter: invert(1) hue-rotate(180deg) brightness(.85) contrast(.9); }   /* mode sombre */
+  .leaflet-control-attribution { font-size: 11px; background: rgba(255,255,255,.8) !important; border-radius: 8px 0 0 0; }
+  .dom { left: 14px; bottom: 26px; flex-wrap: wrap; align-items: center; background: var(--surface); border-radius: 999px; padding: 5px 6px 5px 12px; box-shadow: var(--shadow); max-width: calc(100% - 28px); }
+  .dom span { font: 800 12px "Open Sans", system-ui, sans-serif; color: var(--ink); text-transform: uppercase; letter-spacing: .04em; margin-right: 2px; }
+  .dom button { border: 0; background: var(--cream); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .dom button:hover { background: var(--sun); }  .view-switch { display: none; }
+  body.pop-open .view-switch { display: none !important; }
+  /* Étiquettes de prix sur la carte (affichées quand on a assez zoomé) */
+  .pills { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .pill { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+          background: var(--surface); color: var(--text); border: 0; border-radius: 999px; padding: 4px 6px 4px 11px; min-height: 30px; cursor: pointer;
+          font: 800 13.5px "Open Sans", system-ui, sans-serif; box-shadow: 0 2px 6px rgba(43,10,20,.22), 0 0 0 1px rgba(43,10,20,.06);
+          transition: transform .12s, background .12s, color .12s; }
+  .pill.noq { padding-right: 11px; }
+  .pill .lvl { width: 20px; height: 20px; font-size: 11px; }
+  .pill.na { color: var(--muted); font-weight: 700; }
+  .pill:hover, .pill.hl { transform: translate(-50%, -50%) scale(1.08); z-index: 3; background: var(--ink); color: #fff; }
+  .pill.sel { background: var(--rasp); color: #fff; z-index: 4; transform: translate(-50%, -50%) scale(1.1); }
+  .pill.pill-in { animation: pillIn .18s ease; }
+  /* Bulle de regroupement : nombre d'EHPAD du secteur */
+  .pill.cluster { width: var(--d, 38px); height: var(--d, 38px); min-height: 0; padding: 0; justify-content: center; border-radius: 50%;
+                  background: var(--ink); color: #fff; font-size: 13.5px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--rasp) 35%, transparent), 0 3px 8px rgba(43,10,20,.3); }
+  .pill.cluster:hover, .pill.cluster.hl { background: var(--rasp); color: #fff; }
+  @keyframes pillIn { from { opacity: 0; transform: translate(-50%, -30%) scale(.8); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+  .pt.haspill { display: none; }
+
+  /* ---------- Comparaison et fenêtres ---------- */
+  dialog { border: 0; border-radius: 24px; padding: 0; width: min(1000px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); background: var(--page); color: var(--text); box-shadow: var(--shadow); }
+  dialog::backdrop { background: rgba(43,10,20,.5); }
+  .dlg-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: var(--ink); color: #fff; position: sticky; top: 0; z-index: 2; }
+  .dlg-head h2 { font-size: 20px; font-weight: 800; margin: 0; }
+  .dlg-head .btn { color: #fff; }
+  .dlg-body { padding: 16px 20px 22px; overflow: auto; }
+  .cmp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-size: 14.5px; color: var(--text-2); }
+  .cmp-top b { color: var(--ink); font-family: "Open Sans", sans-serif; }
+  .cmp-table thead th.cmp-col { position: relative; padding-right: 42px; }
+  .cmp-x { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--rasp); color: #fff; font: 800 18px/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(220,39,85,.35); transition: transform .15s; }
+  .cmp-x:hover { transform: scale(1.12); background: var(--rasp-hover); }
+  .cmp-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14.5px; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .cmp-table th, .cmp-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; min-width: 150px; }
+  .cmp-table th[scope="row"] { color: var(--ink); font-weight: 700; min-width: 170px; position: sticky; left: 0; background: var(--cream); }
+  .cmp-table thead th { font-size: 15.5px; color: var(--ink); font-family: "Open Sans", sans-serif; font-weight: 800; background: var(--surface-2); }
+  .cmp-table td.best { background: #e3f4ef; font-weight: 800; color: #0d4a47; }
+  .about p, .about li { font-size: 15px; }
+  .about ul { background: var(--surface); border-radius: var(--radius); padding: 14px 18px 14px 34px; box-shadow: var(--shadow); }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 860px) {
+    .topbar { padding: 8px 12px; gap: 8px; }
+    .topnav .label { display: none; }
+    .brand b { font-size: 17px; }
+    .app { grid-template-columns: 1fr; grid-template-areas: "bar" "main"; }
+    .panel, .mapwrap { grid-area: main; }
+    .fbar { flex-wrap: nowrap; overflow-x: auto; padding: 8px 10px; gap: 6px; scrollbar-width: none; z-index: 50; }
+    .fb { position: static; }
+    .fb-btn { min-height: 46px; padding: 4px 10px; border-radius: 14px; }
+    .fb-v { max-width: 140px; font-size: 13.5px; }
+    .fbar > .fb > .fb-btn > svg:first-child { display: none; }
+    .pop, .pop-wide, .fb:nth-of-type(n+3) .pop { position: fixed; left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 75dvh; overflow: auto; z-index: 60; border-radius: 22px; }
+    .mapwrap { display: none; }
+    body[data-view="map"] .mapwrap { display: block; }
+    body[data-view="map"] .panel { display: none; }
+    .view-switch { display: inline-flex; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 40; }
+    .hero { padding: 16px 16px 16px; }
+    .hero h1 { font-size: 22px; }
+    .filters { padding: 12px 12px 10px; }
+    .chips, .results-head { padding-left: 12px; padding-right: 12px; }
+    .list { padding: 0 10px 84px; }
+    .legend { top: 12px; right: 66px; bottom: auto; padding: 8px 10px; }
+    .legend ul { display: none; }
+    .hint { display: none; }
+    .dom { bottom: 78px; left: 8px; padding: 4px 6px; }
+    .dom span { display: none; }
+    .dom button { padding: 3px 8px; font-size: 12px; }
+  }
+</style>
+</head>
+<body data-view="list">
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="Retour à l'accueil" title="Retour à l'accueil">
+    <img class="brand-logo" src="logo.svg" alt="" width="40" height="40">
+    <span><b>Ehpad<span class="brand-accent">visor</span></b><small class="home-hint"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Retour à l'accueil</small></span>
+  </a>
+  <nav class="topnav" aria-label="Navigation principale">
+    <button class="btn" id="open-compare" type="button" aria-haspopup="dialog">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+      <span class="label">Ma sélection</span><span class="count" id="sel-count">0</span>
+    </button>
+    <a class="btn ghost" href="stats.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="label">Statistiques</span></a>
+    <button class="btn ghost" id="open-about" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="label">Les données</span></button>
+  </nav>
+</header>
+
+<main class="app">
+  <aside class="panel" aria-label="Recherche et résultats">
+    <div class="search" id="search-zone">
+      <div class="hero">
+      <h1>Vous recherchez un EHPAD&nbsp;?</h1>
+      <p>Comparez les prix, la qualité et les équipes en quelques clics.</p>
+      <div class="field">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="sr-only" for="q">Rechercher un EHPAD</label>
+        <input class="input" id="q" type="search" placeholder="Ville, code postal ou nom" autocomplete="off">
+        <button class="clear" id="q-clear" type="button" aria-label="Effacer la recherche" hidden>✕</button>
+      </div>
+      </div>
+    </div>
+
+    <div class="panel-scroll" id="scroll">
+      <div id="results-view">
+        <div class="results-head">
+          <div class="n" aria-live="polite"><b id="n">0</b> <span id="n-label">EHPAD</span></div>
+          <div><label class="sr-only" for="sort">Trier par</label>
+            <select class="select" id="sort">
+              <option value="distance" id="sort-distance" hidden>Plus proche</option>
+              <option value="prix">Prix croissant</option>
+              <option value="qualite">Meilleure note HAS</option>
+              <option value="places">Plus grande capacité</option>
+              <option value="nom">Nom (A → Z)</option>
+            </select></div>
+        </div>
+        <div id="rac-note"></div>
+        <div id="guide-slot"></div>
+        <ul class="list" id="list"></ul>
+        <button class="btn load-more" id="load-more" type="button" hidden></button>
+      </div>
+      <div class="detail" id="detail" hidden></div>
+    </div>
+  </aside>
+
+  <div class="fbar" id="fbar" role="toolbar" aria-label="Filtres de recherche">
+    <div class="fb">
+      <button class="fb-btn" type="button" data-pop="pop-loc" aria-expanded="false" aria-controls="pop-loc">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <span class="fb-txt"><span class="fb-k">Où</span><span class="fb-v" id="fb-loc">Toute la France</span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="pop" id="pop-loc" role="dialog" aria-label="Localisation" hidden>
+        <div class="near">
+          <div class="near-head"><label for="near">Autour de</label><output id="rayon-out" for="rayon">20 km</output></div>
+          <div class="near-field">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <input class="select" id="near" type="text" placeholder="Ville ou code postal" autocomplete="off" spellcheck="false">
+            <ul class="ac" id="near-list" hidden></ul>
+          </div>
+          <label class="sr-only" for="rayon">Périmètre en kilomètres</label>
+          <input type="range" id="rayon" min="5" max="100" step="5" value="20">
+        </div>
+        <label class="pop-label" for="dep">Ou tout un département</label>
+        <select class="select" id="dep"><option value="">Toute la France</option></select>
+        <div class="pop-foot"><button class="btn primary pop-go" type="button">Voir les résultats</button></div>
+      </div>
+    </div>
+    <div class="fb">
+      <button class="fb-btn" type="button" data-pop="pop-budget" aria-expanded="false" aria-controls="pop-budget">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 7a7 7 0 1 0 0 10"/><path d="M4 10h9M4 14h9"/></svg>
+        <span class="fb-txt"><span class="fb-k" id="fb-budget-k">Budget / mois</span><span class="fb-v" id="fb-budget">Tout budget</span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="pop" id="pop-budget" role="dialog" aria-label="Revenus et budget" hidden>
+        <div class="revenu-field">
+          <div class="group-title" style="margin-top:0"><label for="revenu">Revenus du futur résident</label></div>
+          <label class="money"><span>Par mois</span><input id="revenu" type="number" inputmode="numeric" min="0" step="50" placeholder="ex. 1 500" autocomplete="off" aria-describedby="revenu-help"><span class="unit">€</span></label>
+          <p class="pop-help" id="revenu-help" style="margin:8px 0 0">Avec ce montant, la carte affiche le <b>reste à charge pour la famille</b> : prix de l'EHPAD − 90&nbsp;% des revenus. Laissez vide pour voir les prix complets.</p>
+        </div>
+        <fieldset class="price-range" style="margin:0">
+          <legend><span id="budget-legend">Budget par mois</span> <span class="tip" tabindex="0" data-tip="Le budget porte sur le montant affiché sur la carte : le reste à charge si les revenus sont indiqués, sinon le prix complet (chambre seule + tarif dépendance GIR 5-6, sur 30 jours). Les EHPAD qui n'ont pas communiqué leurs prix sont masqués dès qu'un budget est saisi.">?</span></legend>
+          <div class="range-row">
+            <label class="money"><span>Min</span><input id="pmin" type="number" inputmode="numeric" min="0" step="100" autocomplete="off" aria-describedby="price-error"><span class="unit">€</span></label>
+            <span aria-hidden="true" class="dash">–</span>
+            <label class="money"><span>Max</span><input id="pmax" type="number" inputmode="numeric" min="0" step="100" autocomplete="off" aria-describedby="price-error"><span class="unit">€</span></label>
+          </div>
+          <p class="field-error" id="price-error" role="alert" hidden>Le minimum doit être inférieur au maximum.</p>
+        </fieldset>
+        <div class="pop-foot"><button class="btn primary pop-go" type="button">Voir les résultats</button></div>
+      </div>
+    </div>
+    <div class="fb">
+      <button class="fb-btn" type="button" data-pop="pop-has" aria-expanded="false" aria-controls="pop-has">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+        <span class="fb-txt"><span class="fb-k">Note HAS</span><span class="fb-v" id="fb-has">Toutes</span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="pop" id="pop-has" role="dialog" aria-label="Évaluation HAS" hidden>
+        <div class="group-title" style="margin-top:0">Évaluation HAS</div>
+        <p class="pop-help">Tous les 5 ans, un organisme indépendant évalue chaque EHPAD pour la Haute Autorité de santé (HAS). <b>A</b> = démarche qualité avancée, <b>B</b> = structurée, <b>C</b> = partielle, <b>D</b> = insuffisante.</p>
+        <div class="seg seg-col" data-filter="qual">
+          <button class="toggle" type="button" data-value="" aria-pressed="true">Toutes les évaluations</button>
+          <button class="toggle" type="button" data-value="A" aria-pressed="false"><span class="lvl lvl-A">A</span> A uniquement</button>
+          <button class="toggle" type="button" data-value="AB" aria-pressed="false"><span class="lvl lvl-A">A</span><span class="lvl lvl-B">B</span> A ou B</button>
+        </div>
+        <div class="pop-foot"><button class="btn primary pop-go" type="button">Voir les résultats</button></div>
+      </div>
+    </div>
+    <div class="fb">
+      <button class="fb-btn" type="button" data-pop="pop-more" aria-expanded="false" aria-controls="pop-more">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        <span class="fb-txt"><span class="fb-k">Plus de filtres</span><span class="fb-v" id="fb-more">Statut, besoins</span></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="pop pop-wide" id="pop-more" role="dialog" aria-label="Plus de filtres" hidden>
+        <div class="group" role="group" aria-labelledby="g-st" style="margin-top:0">
+          <div class="group-title" id="g-st">Statut de l'établissement</div>
+          <div class="seg" data-filter="statut" data-multi>
+            <button class="toggle" type="button" data-value="pub" aria-pressed="false">Public</button>
+            <button class="toggle" type="button" data-value="pnl" aria-pressed="false">Privé non lucratif</button>
+            <button class="toggle" type="button" data-value="com" aria-pressed="false">Privé commercial</button>
+          </div>
+        </div>
+        <div class="group" role="group" aria-labelledby="g-need">
+          <div class="group-title" id="g-need">Besoins de votre proche</div>
+          <div class="checks" id="needs"></div>
+        </div>
+        <div class="pop-foot"><button class="btn primary pop-go" type="button">Voir les résultats</button></div>
+      </div>
+    </div>
+    <button class="fb-reset" id="fb-reset" type="button" hidden>Tout effacer</button>
+  </div>
+
+  <section class="mapwrap" id="mapwrap" aria-label="Carte des EHPAD">
+    <div id="map" role="region" aria-label="Carte des EHPAD"></div>
+    <div class="map-ui dom" role="group" aria-label="Outre-mer"><span>Outre-mer</span><button type="button" data-dom="9A">Guadeloupe</button><button type="button" data-dom="9B">Martinique</button><button type="button" data-dom="9C">Guyane</button><button type="button" data-dom="9D">La Réunion</button><button type="button" data-dom="9F">Mayotte</button></div>
+    <div class="map-ui rac" id="rac-banner" role="note"></div>
+    <div class="map-ui hint" id="hint">Cliquez sur une bulle pour zoomer et voir les prix</div>
+    <div class="map-ui zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoomer">+</button>
+      <button type="button" id="zoom-out" aria-label="Dézoomer">−</button>
+      <button type="button" id="zoom-reset" aria-label="Revenir à la France entière" title="France entière">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+    <div class="pills" id="pills" aria-hidden="true"></div>
+    <div class="tooltip" id="tooltip" role="status"></div>
+  </section>
+</main>
+
+<button class="btn primary view-switch" id="view-switch" type="button">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>
+  <span>Voir la carte</span>
+</button>
+
+<dialog id="compare" aria-labelledby="compare-title">
+  <div class="dlg-head"><h2 id="compare-title">Ma sélection</h2><button class="btn ghost" type="button" data-close aria-label="Fermer">✕</button></div>
+  <div class="dlg-body" id="compare-body"></div>
+</dialog>
+
+<dialog id="about" aria-labelledby="about-title">
+  <div class="dlg-head"><h2 id="about-title">D'où viennent les données ?</h2><button class="btn ghost" type="button" data-close aria-label="Fermer">✕</button></div>
+  <div class="dlg-body about">
+    <p>Toutes les informations viennent de sources publiques officielles, sous Licence Ouverte :</p>
+    <ul>
+      <li><b>Adresses, capacités, statut</b> : répertoire FINESS du ministère de la Santé (extraction du <span id="date"></span>).</li>
+      <li><b>Prix</b> : déclarations des EHPAD à la CNSA. Le prix mensuel affiché est une estimation : (prix de la chambre seule + tarif dépendance GIR 5-6) × 30 jours.</li>
+      <li><b>Reste à charge</b> : si vous indiquez les revenus du futur résident, la carte affiche prix mensuel − 90&nbsp;% de ces revenus. La loi (Code de l'action sociale et des familles, art. L132-3) prévoit que la personne consacre jusqu'à 90&nbsp;% de ses ressources à son hébergement et en garde au moins 10&nbsp;%. Le reste est payé par la famille (obligation alimentaire) ou, sous conditions, par l'aide sociale du département. Estimation indicative, avant APA et APL.</li>
+      <li><b>Qualité</b> : évaluations de la Haute Autorité de santé (HAS), réalisées tous les 5 ans.</li>
+      <li><b>Personnel et soins</b> : indicateurs 2024 déclarés par les EHPAD, publiés sur l'annuaire officiel pour-les-personnes-agees.gouv.fr.</li>
+      <li><b>Dépendance moyenne (GMP)</b> : CNSA, par département.</li>
+      <li><b>Contours des départements</b> : france-geojson (d'après IGN / Etalab).</li>
+    </ul>
+    <p><b>Limites :</b> les places affichées sont la capacité totale, pas les places libres (aucune donnée publique ne les donne). Prix et indicateurs de personnel sont déclaratifs.
+      Pour une demande d'admission, utilisez <a href="https://trajectoire.sante-ra.fr/" target="_blank" rel="noopener">ViaTrajectoire</a> et visitez toujours l'établissement.</p>
+    <p><a href="stats.html">Voir l'analyse statistique des données →</a></p>
+  </div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="deps.js"></script>
+<script src="commune.js"></script>
+<script src="departements.js"></script>
+<script src="ehpad.js"></script>
+<script>
+"use strict";
+const { DEPS, DEP_NUM, EHPAD } = window;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\bsaint(e?)\b/g, "st$1").replace(/[-']/g, " ");
+const nf = (v, d = 0) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const eur = (v, d = 0) => nf(v, d) + " €";
+const pct = v => nf(v, 1) + " %";
+const fmtTel = t => t ? t.replace(/(\d{2})(?=\d)/g, "$1 ") : "";
+const fmtKm = d => d < 10 ? `${nf(d, 1)} km` : `${nf(Math.round(d))} km`;
+const depLabel = d => `${DEP_NUM[d] || d} – ${DEPS[d] || d}`;
+const store = {
+  get(k, def) { try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch { return def; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage indisponible */ } },
+};
+
+// ---------- Libellés lisibles (les données FINESS sont en majuscules) ----------
+const SMALL = new Set(["de", "du", "des", "la", "le", "les", "et", "en", "au", "aux", "sur", "sous", "d", "l", "à"]);
+const UPPER = new Set(["EHPAD", "EHPA", "CH", "CHU", "CHI", "CHG", "CHS", "CCAS", "CIAS", "USLD", "PUV", "MAPAD", "SSR", "II", "III", "IV", "ADMR", "MGEN", "ORPEA", "LNA", "DOMUSVI", "SAS", "SARL", "MAS", "MARPA", "UHR", "PASA"]);
+function nice(s) {
+  return String(s || "").toLowerCase().split(/(\s+|-|'|\/|\()/).map((w, i, arr) => {
+    const u = w.toUpperCase().replace(/\./g, "");
+    if (UPPER.has(u)) return u;
+    if (i > 0 && SMALL.has(w) && arr[i - 1] !== "(") return w;
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join("").replace(/\bSt\b/g, "St").replace(/E\.h\.p\.a\.d\.?/gi, "EHPAD");
+}
+
+// ---------- Préparation des données ----------
+const STATUTS = { pub: "Public", pnl: "Privé non lucratif", com: "Privé commercial" };
+const NIVEAUX = { A: "Démarche qualité avancée", B: "Démarche qualité structurée", C: "Démarche qualité partielle", D: "Démarche qualité insuffisante" };
+const THEMES = ["Bientraitance et éthique", "Droits de la personne", "Projet d'accompagnement personnalisé", "Expression et participation",
+  "Accompagnement à l'autonomie", "Accompagnement à la santé", "Continuité des parcours", "Ressources humaines", "Démarche qualité et risques"];
+const okRate = v => v != null && v >= 0 && v <= 100 ? v : null;   // comme l'annuaire officiel : hors 0-100 = non transmis
+
+for (const e of EHPAD) {
+  e.nom = nice(e.n);
+  e.ville = (e.v || "").replace(/^(\d{5})\s+(.*)$/, (m, cp, c) => `${cp} ${nice(c)}`);
+  e.ref = e.pc ?? e.pa ?? null;
+  e.prix = e.ref != null ? Math.round((e.ref + (e.g?.[2] || 0)) * 30) : null;   // prix complet estimé par mois
+  e.mois = e.prix;   // montant affiché : prix complet, ou reste à charge si les revenus sont indiqués (voir setRevenu)
+  e.alz = (e.i?.un || []).some(u => /Alzheimer|PASA|UHR/.test(u));
+  // Oui / non : toute autre valeur (ex. -1) signifie « non transmis »
+  if (e.i) for (const k of ["inf", "med"]) e.i[k] = e.i[k] === 1 ? 1 : e.i[k] === 0 ? 0 : null;
+  e.key = norm(`${e.n} ${e.v} ${e.a} ${DEPS[e.d] || ""} ${DEP_NUM[e.d] || e.d}`);
+}
+const byId = Object.fromEntries(EHPAD.map(e => [e.id, e]));
+// Moyennes nationales de l'annuaire (les plus fréquentes) : utilisées quand un EHPAD a déclaré une année sans moyenne publiée
+const AVG = {};
+for (const k of ["encM", "rotM", "absM"]) {
+  const freq = {};
+  for (const e of EHPAD) { const v = e.i?.[k]; if (v != null) freq[v] = (freq[v] || 0) + 1; }
+  AVG[k] = +Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+}
+
+const NEEDS = [
+  { id: "alz", label: "Unité Alzheimer ou PASA", tip: "Unité sécurisée ou pôle d'activités adaptées pour les personnes atteintes de la maladie d'Alzheimer ou de troubles apparentés.", test: e => e.alz },
+  { id: "nuit", label: "Infirmier présent la nuit", tip: "Sans infirmier de nuit, la nuit est assurée par des aides-soignants ; les urgences médicales passent par le 15.", test: e => e.i?.inf === 1 },
+  { id: "tmp", label: "Hébergement temporaire", tip: "Séjours de quelques semaines : après une hospitalisation, pour soulager un aidant ou pour essayer l'établissement.", test: e => e.tp > 0 },
+  { id: "jour", label: "Accueil de jour", tip: "Accueil en journée, la personne rentre dormir chez elle.", test: e => e.aj > 0 },
+  { id: "hab", label: "Habilité à l'aide sociale", tip: "Le département peut payer tout ou partie de l'hébergement si les ressources de la personne et de ses enfants sont insuffisantes (aide sociale à l'hébergement).", test: e => e.h === 1 },
+];
+$("needs").innerHTML = NEEDS.map(n => `<label class="check"><input type="checkbox" value="${n.id}"> ${n.label}
+  <span class="tip" tabindex="0" data-tip="${esc(n.tip)}">?</span></label>`).join("");
+
+const present = [...new Set(EHPAD.map(e => e.d))].sort((a, b) => (DEP_NUM[a] || a).localeCompare(DEP_NUM[b] || b));
+$("dep").insertAdjacentHTML("beforeend", present.map(d => `<option value="${d}">${esc(depLabel(d))}</option>`).join(""));
+$("date").textContent = new Date(window.EHPAD_DATE).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+
+// ---------- État ----------
+const state = { q: "", dep: "", pmin: 0, pmax: 0, revenu: 0, qual: "", statut: new Set(), needs: new Set(), sort: "prix", color: "prix", limit: 40, selected: null, center: null, rayon: 20 };
+let selection = store.get("ehpad-selection", []).filter(id => byId[id]);
+let shown = [];
+
+// ---------- Reste à charge ----------
+// La loi (CASF, art. L132-3) demande au résident de consacrer jusqu'à 90 % de ses ressources à l'hébergement ;
+// la différence avec le prix est le reste à charge, payé par la famille (obligation alimentaire) ou l'aide sociale.
+const PART_REVENU = 0.9;
+const rac = () => state.revenu > 0;
+const resteDe = e => e.prix == null ? null : Math.max(0, Math.round(e.prix - PART_REVENU * state.revenu));
+function setRevenu(v, { silent = false } = {}) {
+  v = Math.max(0, Math.round(+v || 0));
+  if (v === state.revenu && !silent) return;
+  state.revenu = v;
+  for (const e of EHPAD) e.mois = rac() ? resteDe(e) : e.prix;
+  if ((+$("revenu").value || 0) !== v) $("revenu").value = v || "";
+  $("pills").innerHTML = "";   // les étiquettes de la carte sont recréées avec le nouveau montant
+  renderRac();
+  if (silent) return;
+  apply();
+  if (!$("detail").hidden && byId[state.selected]) $("detail").innerHTML = detailHtml(byId[state.selected]);
+  if ($("compare").open) renderCompare();
+}
+function renderRac() {
+  const on = rac(), r = eur(state.revenu);
+  $("rac-banner").innerHTML = on
+    ? `<div class="rac-box"><span class="big">Prix affiché = <em>reste à charge</em> pour la famille</span></div>`
+    : `<div class="rac-box full"><span class="big">Prix affiché = <em>prix complet</em> par mois</span></div>`;
+  $("rac-note").innerHTML = `<p class="rac-note${on ? "" : " full"}">${on
+    ? `Les montants sont des <b>restes à charge pour la famille</b> : prix de l'EHPAD moins 90&nbsp;% des revenus du résident (${r}/mois).`
+    : `Les montants sont des <b>prix complets</b> par mois, avant aides.`}</p>`;
+  $("fb-budget-k").textContent = on ? "Reste à charge / mois" : "Budget / mois";
+  $("budget-legend").textContent = on ? "Reste à charge maximum par mois" : "Budget par mois";
+  document.querySelector('#sort option[value="prix"]').textContent = on ? "Reste à charge croissant" : "Prix croissant";
+}
+document.addEventListener("click", ev => {
+  if (!ev.target.closest("[data-rac]")) return;
+  ev.stopPropagation();
+  const b = document.querySelector('.fb-btn[data-pop="pop-budget"]');
+  if (b.getAttribute("aria-expanded") !== "true") b.click();
+  $("revenu").focus();
+}, true);
+
+function matches(e) {
+  if (state.center) { e.dist = Commune.distanceKm(state.center.lat, state.center.lon, e.la, e.lo); if (e.dist > state.rayon) return false; }
+  else e.dist = null;
+  if (state.dep && e.d !== state.dep) return false;
+  if (state.pmin || state.pmax) {
+    if (e.mois == null) return false;
+    if (state.pmin && e.mois < state.pmin) return false;
+    if (state.pmax && e.mois > state.pmax) return false;
+  }
+  if (state.qual && !(e.q && state.qual.includes(e.q))) return false;
+  if (state.statut.size && !state.statut.has(e.st)) return false;
+  for (const n of NEEDS) if (state.needs.has(n.id) && !n.test(e)) return false;
+  if (state.q) { const words = norm(state.q).split(/\s+/).filter(Boolean); if (!words.every(w => e.key.includes(w))) return false; }
+  return true;
+}
+
+const SORTS = {
+  distance: (a, b) => (a.dist ?? Infinity) - (b.dist ?? Infinity),
+  prix: (a, b) => (a.mois ?? Infinity) - (b.mois ?? Infinity),
+  qualite: (a, b) => (a.q || "Z").localeCompare(b.q || "Z") || (a.mois ?? Infinity) - (b.mois ?? Infinity),
+  places: (a, b) => (b.p || 0) - (a.p || 0),
+  nom: (a, b) => a.nom.localeCompare(b.nom, "fr"),
+};
+
+function apply({ fit = false } = {}) {
+  shown = EHPAD.filter(matches).sort(SORTS[state.sort]);
+  state.limit = 40;
+  renderBar();
+  renderList();
+  renderPoints();
+  updateDepHighlight();
+  if (fit) fitToResults();
+}
+
+// ---------- Étiquettes des filtres actifs ----------
+function activeFilters() {
+  const f = [];
+  if (state.q) f.push({ label: `« ${state.q} »`, clear: () => { state.q = ""; $("q").value = ""; $("q-clear").hidden = true; } });
+  if (state.center) f.push({ label: `À ${state.rayon} km de ${state.center.nom}`, clear: () => { setCenter(null); resetZoom(); } });
+  if (state.dep) f.push({ label: DEPS[state.dep] || state.dep, clear: () => { state.dep = ""; $("dep").value = ""; resetZoom(); } });
+  if (state.pmin || state.pmax) f.push({ label: budgetLabel(), clear: clearBudget });
+  if (state.qual) f.push({ label: state.qual === "A" ? "Note A" : "Note A ou B", clear: () => { state.qual = ""; syncSeg("qual", [""]); } });
+  for (const s of state.statut) f.push({ label: STATUTS[s], clear: () => { state.statut.delete(s); syncSeg("statut", [...state.statut]); } });
+  for (const n of NEEDS) if (state.needs.has(n.id)) f.push({ label: n.label, clear: () => { state.needs.delete(n.id); syncNeeds(); } });
+  return f;
+}
+// ---------- Barre de filtres au-dessus de la carte ----------
+function renderBar() {
+  const set = (id, txt, on) => { $(id).textContent = txt; $(id).closest(".fb-btn").classList.toggle("on", on); };
+  set("fb-loc", state.center ? `${state.center.nom} · ${state.rayon} km` : state.dep ? (DEPS[state.dep] || state.dep) : "Toute la France", !!(state.center || state.dep));
+  set("fb-budget", state.pmin || state.pmax ? budgetLabel().replace(/^Budget /, "") : "Tout budget", !!(state.pmin || state.pmax));
+  set("fb-has", state.qual === "A" ? "A uniquement" : state.qual === "AB" ? "A ou B" : "Toutes", !!state.qual);
+  const extra = state.statut.size + state.needs.size;
+  set("fb-more", extra ? `${extra} filtre${extra > 1 ? "s" : ""} actif${extra > 1 ? "s" : ""}` : "Statut, besoins", extra > 0);
+  $("fb-reset").hidden = !activeFilters().length;
+  const n = shown.length;
+  document.querySelectorAll(".pop-go").forEach(b => b.textContent = n ? `Voir ${n > 1 ? `les ${nf(n)} EHPAD` : "l'EHPAD"}` : "Aucun EHPAD : élargissez");
+}
+$("fb-reset").addEventListener("click", () => { closePops(); clearAll(); });
+
+// Panneaux déroulants : un seul ouvert à la fois ; Échap ou clic à l'extérieur pour fermer
+function closePops(except) {
+  document.querySelectorAll(".fb-btn[aria-expanded='true']").forEach(b => {
+    if (b.dataset.pop === except) return;
+    b.setAttribute("aria-expanded", "false"); $(b.dataset.pop).hidden = true;
+  });
+  document.body.classList.toggle("pop-open", !!except);
+}
+document.querySelectorAll(".fb-btn").forEach(b => b.addEventListener("click", () => {
+  const pop = $(b.dataset.pop), open = pop.hidden;
+  closePops(b.dataset.pop);
+  pop.hidden = !open; b.setAttribute("aria-expanded", open);
+  document.body.classList.toggle("pop-open", open);
+  if (open) pop.querySelector("input:not([type=range]), button.toggle, select")?.focus({ preventScroll: true });
+}));
+document.addEventListener("click", ev => { if (!ev.target.closest(".fb")) closePops(); });
+document.addEventListener("keydown", ev => {
+  if (ev.key !== "Escape") return;
+  const open = document.querySelector(".fb-btn[aria-expanded='true']");
+  if (open) { closePops(); open.focus(); ev.stopPropagation(); }
+}, true);
+document.querySelectorAll(".pop-go").forEach(b => b.addEventListener("click", () => { closePops(); if (isMobile()) setView("list"); }));
+function budgetLabel() {
+  if (state.pmin && state.pmax) return `Budget `+ eur(state.pmin) + ` – ` + eur(state.pmax);
+  return state.pmin ? `Budget ≥ ` + eur(state.pmin) : `Budget ≤ ` + eur(state.pmax);
+}
+function clearBudget() {
+  state.pmin = 0; state.pmax = 0; $("pmin").value = ""; $("pmax").value = "";
+  $("price-error").hidden = true; $("pmin").removeAttribute("aria-invalid"); $("pmax").removeAttribute("aria-invalid");
+}
+function clearAll() {
+  Object.assign(state, { q: "", dep: "", qual: "" }); clearBudget(); setCenter(null, { silent: true }); state.statut.clear(); state.needs.clear();
+  $("q").value = ""; $("q-clear").hidden = true; $("dep").value = "";
+  syncSeg("qual", [""]); syncSeg("statut", []); syncNeeds(); resetZoom(); apply();
+}
+function syncSeg(name, values) {
+  document.querySelectorAll(`[data-filter="${name}"] .toggle`).forEach(b => b.setAttribute("aria-pressed", values.includes(b.dataset.value)));
+}
+function syncNeeds() { document.querySelectorAll("#needs input").forEach(i => i.checked = state.needs.has(i.value)); }
+
+// ---------- Liste de résultats ----------
+const lvlBadge = q => q ? `<span class="badge" title="${NIVEAUX[q]}"><span class="lvl lvl-${q}">${q}</span> Note HAS</span>` : `<span class="badge">Pas encore évalué</span>`;
+const starIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>`;
+const inSel = id => selection.includes(id);
+
+function renderList() {
+  const n = shown.length;
+  $("n").textContent = nf(n);
+  $("n-label").textContent = n > 1 ? "EHPAD trouvés" : "EHPAD trouvé";
+  renderGuide();
+  if (!n) {
+    $("list").innerHTML = `<li class="empty"><b>Aucun EHPAD ne correspond</b>Essayez d'élargir le budget, de retirer un filtre ou de chercher une ville voisine.
+      <br>${state.pmin || state.pmax ? `<button class="btn" type="button" data-act="budget">Retirer le budget</button>` : ""}<button class="btn primary" type="button" data-act="clear">Tout effacer</button></li>`;
+    $("load-more").hidden = true;
+    return;
+  }
+  $("list").innerHTML = shown.slice(0, state.limit).map(e => `
+    <li class="item" tabindex="0" data-id="${e.id}" aria-label="${esc(e.nom)}, ${esc(e.ville)}">
+      <h3>${esc(e.nom)}</h3>
+      <div class="where">${e.dist != null ? `<span class="dist">à ${fmtKm(e.dist)}</span> · ` : ""}${esc(e.ville)}${e.st ? ` · ${STATUTS[e.st]}` : ""}</div>
+      <div class="facts">
+        ${e.mois != null ? `<span class="price-big">${rac() ? `<span class="rac-tag">Reste à charge</span>` : ""}${eur(e.mois)}<small> /mois</small></span>` : `<span class="badge">Prix non communiqué</span>`}
+        ${lvlBadge(e.q)}
+        ${e.p ? `<span>${e.p} places</span>` : ""}
+      </div>
+      <button class="star" type="button" data-star="${e.id}" aria-pressed="${inSel(e.id)}" aria-label="${inSel(e.id) ? "Retirer de" : "Ajouter à"} ma sélection">${starIcon}</button>
+    </li>`).join("");
+  const rest = n - state.limit;
+  $("load-more").hidden = rest <= 0;
+  $("load-more").textContent = `Afficher ${nf(Math.min(40, rest))} EHPAD de plus (${nf(rest)} restants)`;
+}
+$("load-more").addEventListener("click", () => { state.limit += 40; renderList(); });
+$("list").addEventListener("click", ev => {
+  const act = ev.target.closest("[data-act]");
+  if (act) { if (act.dataset.act === "budget") { clearBudget(); apply(); } else clearAll(); return; }
+  const star = ev.target.closest("[data-star]");
+  if (star) { toggleSelection(star.dataset.star); return; }
+  const li = ev.target.closest(".item"); if (li) openDetail(li.dataset.id);
+});
+$("list").addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.classList.contains("item")) openDetail(ev.target.dataset.id); });
+$("list").addEventListener("mouseover", ev => { const li = ev.target.closest(".item"); highlightPoint(li ? li.dataset.id : null); });
+$("list").addEventListener("mouseleave", () => highlightPoint(null));
+
+function renderGuide() {
+  const show = !store.get("ehpad-guide-vu", false) && !activeFilters().length;
+  $("guide-slot").innerHTML = show ? `<div class="guide" role="note"><b>Comment choisir ?</b>
+    <ol><li>Tapez une ville ou cliquez sur un département de la carte.</li>
+      <li>Indiquez un budget minimum et maximum, puis cochez les besoins de votre proche dans « Plus de filtres ».</li>
+      <li>Ouvrez une fiche, puis ajoutez-la à <b>Ma sélection</b> (★) pour comparer tous les EHPAD qui vous intéressent.</li></ol>
+    <button class="btn ghost close" type="button" id="guide-close" aria-label="Masquer ce guide">✕</button></div>` : "";
+  $("guide-close")?.addEventListener("click", () => { store.set("ehpad-guide-vu", true); renderGuide(); });
+}
+
+// ---------- Fiche détaillée ----------
+const tip = t => `<span class="tip" tabindex="0" data-tip="${esc(t)}">?</span>`;
+function versus(v, avg, higherIsBetter) {
+  if (v == null || avg == null) return "";
+  const better = higherIsBetter ? v > avg * 1.05 : v < avg * 0.95, worse = higherIsBetter ? v < avg * 0.95 : v > avg * 1.05;
+  return `<span class="cmp ${better ? "good" : worse ? "bad" : ""}">${better ? "▲ mieux" : worse ? "▼ moins bien" : "≈ dans la moyenne"}${better || worse ? " que la moyenne" : ""} (${pct(avg)})</span>`;
+}
+const row = (label, v, cls = "") => v != null ? `<tr class="${cls}"><td>${label}</td><td>${eur(v, 2)}</td></tr>` : "";
+
+// Onglets de la fiche, dans l'ordre d'affichage
+const TABS = [["qualite", "Qualité"], ["prix", "Prix détaillés"], ["soins", "Unités spécifiques et soins"], ["personnel", "Personnel"],
+  ["places", "Places et admission"], ["dependance", "Niveau d'autonomie des résidents"]];
+const openSections = new Set();   // sections ouvertes (toutes fermées à l'ouverture d'une fiche)
+const ICON = {
+  phone: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>`,
+  route: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 21 3l-8 18-2-8z"/></svg>`,
+  review: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  camera: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.2"/></svg>`,
+  map: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`,
+};
+
+function detailHtml(e) {
+  const q = encodeURIComponent(`${e.n}, ${e.a}, ${e.v}`);
+  const i = e.i ? { ...e.i, enc: okRate(e.i.enc), rot: okRate(e.i.rot), abs: okRate(e.i.abs) } : null;
+  const nt = `<span class="note">non transmis</span>`;
+  const yn = v => v == null ? nt : v ? `<span class="yes">Oui</span>` : `<span class="no">Non</span>`;
+  const g = e.g || [];
+  const gmp = (window.GMP_DEP || {})[e.d], nat = window.GMP_MOYEN;
+  const etp = i?.enc != null && e.p ? Math.round(i.enc / 100 * e.p) : null;
+  const has = label => i ? ((i.un || []).some(u => u.startsWith(label)) || (i.eq || []).includes(label)) : null;
+  const extraPlaces = [e.tp ? `${e.tp} en temporaire` : "", e.aj ? `${e.aj} en accueil de jour` : ""].filter(Boolean).join(" · ");
+  const sel = inSel(e.id);
+
+  const panels = {
+    qualite: e.q ? `
+      <div class="q-head"><span class="lvl lvl-${e.q} lvl-big">${e.q}</span><div><b>${NIVEAUX[e.q]}</b>
+        <div class="note" style="margin:2px 0 0">Évaluation du ${new Date(e.qd).toLocaleDateString("fr-FR")}${e.qc ? ` · critères impératifs atteints : <b>${e.qc}</b>` : ""}</div></div></div>
+      ${(e.qt || []).some(v => v != null) ? `<div class="th-title">Note par thème (sur 4)</div>
+        ${(e.qt || []).map((v, k) => v == null ? "" : `<div class="th"><span>${THEMES[k]}</span><span class="bar"><i style="width:${v / 4 * 100}%"></i></span><span>${nf(v, 1)}</span></div>`).join("")}` : ""}
+      <p class="note">Échelle de A (meilleur) à D. <a href="https://www.has-sante.fr/fiche-essms/${e.id}" target="_blank" rel="noopener">Lire la fiche et le rapport HAS</a></p>`
+      : `<p class="note" style="margin:0">Pas encore d'évaluation publiée. Les EHPAD sont évalués tous les 5 ans ; demandez à l'établissement la date de sa prochaine évaluation.</p>`,
+
+    prix: e.ref == null ? `<p class="note" style="margin:0">Prix non communiqués à la CNSA.</p>` : `
+      <table class="kv">
+        ${row("Chambre seule, par jour", e.pc)}${row("Chambre double, par jour", e.pd)}${row("Tarif aide sociale, par jour", e.pa)}${row("Hébergement temporaire, par jour", e.tc)}
+        ${g[2] != null ? `<tr class="sub"><td colspan="2"><b>Tarif dépendance par jour</b>, selon le GIR ${tip("Le GIR mesure la perte d'autonomie, de 1 (très dépendant) à 6 (autonome). Pour les GIR 1 à 4, l'APA du département paie une partie de ce tarif.")}</td></tr>` : ""}
+        ${row("GIR 1-2 (très dépendant)", g[0], "sub")}${row("GIR 3-4", g[1], "sub")}${row("GIR 5-6 (autonome)", g[2], "sub")}
+        <tr><td>Aide sociale à l'hébergement ${tip("Habilité : le département peut prendre en charge tout ou partie de l'hébergement si les ressources de la personne sont insuffisantes.")}</td><td>${e.h ? "Habilité" : "Non habilité"}</td></tr>
+      </table>
+      <p class="note">Prix déclarés à la CNSA le ${new Date(e.pm).toLocaleDateString("fr-FR")}. Estimation mensuelle : (chambre seule + GIR 5-6) × 30 jours.</p>`,
+
+    soins: i ? `
+      <div class="th-title" style="margin-top:0">Unités spécifiques</div>
+      <table class="kv">
+        <tr><td>Unité Alzheimer ${tip("Unité sécurisée pour les personnes désorientées, atteintes de la maladie d'Alzheimer ou de troubles apparentés.")}</td><td>${yn(has("Unité Alzheimer"))}</td></tr>
+        <tr><td>PASA ${tip("Pôle d'activités et de soins adaptés : activités en journée pour les résidents qui ont des troubles du comportement modérés.")}</td><td>${yn(has("PASA"))}</td></tr>
+        <tr><td>UHR ${tip("Unité d'hébergement renforcée, pour les troubles du comportement sévères.")}</td><td>${yn(has("UHR"))}</td></tr>
+      </table>
+      <div class="th-title">Soins</div>
+      <table class="kv">
+        <tr><td>Médecin coordonnateur ${tip("Il organise les soins dans l'EHPAD et fait le lien avec les médecins traitants, que les résidents conservent.")}</td><td>${yn(i.med)}</td></tr>
+        <tr><td>Infirmier présent la nuit ${tip("Sans infirmier de nuit, la nuit est assurée par des aides-soignants ; les urgences médicales passent par le 15.")}</td><td>${yn(i.inf)}</td></tr>
+      </table>
+      <div class="th-title">Équipements</div>
+      <table class="kv">
+        ${["Balnéothérapie", "Salle de stimulation sensorielle", "Salle de kinésithérapie", "Ateliers pédagogiques", "Pharmacie à usage intérieur"]
+          .map(x => `<tr><td>${x}</td><td>${yn(has(x))}</td></tr>`).join("")}
+      </table>
+      <p class="note">Données ${i.an || ""} déclarées par l'établissement (annuaire officiel).</p>`
+      : `<p class="note" style="margin:0">Informations non publiées pour cet établissement.</p>`,
+
+    personnel: i ? `
+      <table class="kv">
+        <tr><td>Taux d'encadrement ${tip("Soignants et éducatifs (médecins, infirmiers, aides-soignants, psychologues, animateurs…) en équivalents temps plein pour 100 résidents. Plus c'est haut, mieux c'est.")}</td><td>${i.enc != null ? `${pct(i.enc)}${versus(i.enc, i.encM ?? AVG.encM, true)}` : nt}</td></tr>
+        ${etp ? `<tr><td>Soignants et éducatifs (estimation) ${tip("Taux d'encadrement × nombre de places. Ce sont des équivalents temps plein : deux mi-temps comptent pour un.")}</td><td>≈ ${etp} ETP</td></tr>` : ""}
+        <tr><td>Turnover du personnel ${tip("Part du personnel arrivé ou parti dans l'année. Plus c'est bas, plus les équipes sont stables.")}</td><td>${i.rot != null ? `${pct(i.rot)}${versus(i.rot, i.rotM ?? AVG.rotM, false)}` : nt}</td></tr>
+        <tr><td>Absentéisme ${tip("Part des jours de travail perdus pour absence (hors congés et formation). Plus c'est bas, mieux c'est.")}</td><td>${i.abs != null ? `${pct(i.abs)}${versus(i.abs, i.absM ?? AVG.absM, false)}` : nt}</td></tr>
+      </table>
+      <p class="note">Données ${i.an || ""} déclarées par l'établissement (annuaire officiel). Le personnel hôtelier et administratif n'est pas compté.</p>`
+      : `<p class="note" style="margin:0">Indicateurs de personnel non publiés pour cet établissement.</p>`,
+
+    places: `
+      <table class="kv">
+        <tr><td>Hébergement permanent</td><td>${e.p ?? "–"} places</td></tr>
+        <tr><td>Hébergement temporaire</td><td>${e.tp ?? "–"} places</td></tr>
+        <tr><td>Accueil de jour</td><td>${e.aj ?? "–"} places</td></tr>
+        ${i?.cs != null ? `<tr><td>Chambres</td><td>${i.cs} seules${i.cd ? `, ${i.cd} doubles` : ""}</td></tr>` : ""}
+        ${i?.ash != null ? `<tr><td>Places habilitées à l'aide sociale</td><td>${i.ash}</td></tr>` : ""}
+      </table>
+      <p class="note">Il s'agit de la capacité totale, pas des places libres. Pour connaître les disponibilités et déposer une demande : contactez l'EHPAD ou passez par
+        <a href="https://trajectoire.sante-ra.fr/" target="_blank" rel="noopener">ViaTrajectoire</a>.</p>`,
+
+    dependance: gmp ? `
+      <div class="gmp"><span class="gmp-v">${gmp[0]}</span><div>GIR moyen pondéré des EHPAD du département (${esc(DEPS[e.d] || e.d)}, ${gmp[1]})<br>
+        <span class="note" style="margin:0">Moyenne nationale : ${nat[0]} (${nat[1]})</span></div></div>
+      <p class="note">De 0 à 1 000 : plus la valeur est élevée, plus les résidents sont dépendants. Cette donnée est publiée par la CNSA en moyenne par département, pas EHPAD par EHPAD.</p>`
+      : `<p class="note" style="margin:0">Le département n'a pas transmis de GIR moyen à la CNSA.</p>`,
+  };
+
+  return `
+    <div class="detail-head">
+      <button class="btn ghost back" type="button" id="back">← Retour aux résultats</button>
+      <h2 id="detail-title" tabindex="-1">${esc(e.nom)}</h2>
+      <p class="addr">${esc(nice(e.a))}, ${esc(e.ville)}</p>
+      ${e.dist != null ? `<p class="who">À ${fmtKm(e.dist)} de ${esc(state.center.nom)}</p>` : ""}
+      <div class="head-actions">
+        <a class="btn head-btn" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${e.la},${e.lo}" target="_blank" rel="noopener">${ICON.camera}Voir le quartier</a>
+        <button class="btn head-btn" type="button" data-star="${e.id}" aria-pressed="${sel}">${starIcon}<span>${sel ? "Dans ma sélection" : "Ajouter à ma sélection"}</span></button>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="kpis">
+        ${rac() && e.prix != null
+          ? `<div class="kpi rac-kpi"><div class="k">Reste à charge famille ${tip("Ce que la famille paie chaque mois : prix de l'EHPAD moins 90 % des revenus du résident, la part que la loi lui demande de consacrer à son hébergement (il garde au moins 10 %).")}</div>
+          <div class="v">${eur(e.mois)}<span class="note" style="margin:0">/mois</span></div><div class="s">prix complet : ${eur(e.prix)}/mois</div></div>`
+          : `<div class="kpi"><div class="k">Prix estimé ${tip("Chambre seule : prix d'hébergement + tarif dépendance GIR 5-6 (payé par tous), sur 30 jours. Les aides (APA, APL, aide sociale) peuvent réduire ce montant.")}</div>
+          <div class="v">${e.prix != null ? `${eur(e.prix)}<span class="note" style="margin:0">/mois</span>` : "–"}</div><div class="s">${e.prix != null ? "chambre seule, dépendance comprise" : "prix non communiqué"}</div></div>`}
+        <div class="kpi"><div class="k">Évaluation HAS ${tip("Évaluation de la Haute Autorité de santé, tous les 5 ans : A = démarche qualité avancée, B = structurée, C = partielle, D = insuffisante.")}</div>
+          <div class="v">${e.q ? `<span class="lvl lvl-${e.q}">${e.q}</span>` : "–"}</div><div class="s">${e.q ? NIVEAUX[e.q] : "Pas encore évalué"}</div></div>
+        <div class="kpi"><div class="k">Statut</div><div class="v v-txt">${e.st ? STATUTS[e.st] : "–"}</div><div class="s">${e.gn ? `géré par ${esc(nice(e.gn))}` : ""}</div></div>
+        <div class="kpi"><div class="k">Capacité</div><div class="v">${e.p ?? "–"}<span class="note" style="margin:0">places</span></div><div class="s">${extraPlaces || "capacité totale, pas les places libres"}</div></div>
+      </div>
+      ${e.prix == null ? "" : rac() ? `<div class="rac-note"><b>Reste à charge à payer par la famille : ${eur(e.mois)} par mois</b>
+        <table class="rac-calc"><tr><td>Prix de l'EHPAD (chambre seule, dépendance comprise)</td><td>${eur(e.prix)}</td></tr>
+        <tr><td>− 90&nbsp;% des revenus du résident (${eur(state.revenu)})</td><td>− ${eur(Math.round(PART_REVENU * state.revenu))}</td></tr>
+        <tr class="tot"><td>Reste à charge pour la famille</td><td>${eur(e.mois)}</td></tr></table>
+        <p class="note" style="margin:6px 0 0">${e.mois === 0 ? "Les revenus du résident couvrent le prix : la famille n'a rien à payer. " : ""}Le résident garde au moins 10&nbsp;% de ses revenus (${eur(Math.round(state.revenu * (1 - PART_REVENU)))}/mois). Estimation avant APA et APL${e.h ? " ; cet EHPAD est habilité à l'aide sociale, qui peut prendre le relais si la famille ne peut pas payer" : ""}. <button class="linkbtn" type="button" data-rac>Modifier les revenus</button></p></div>`
+        : `<p class="rac-note full">Ce prix est le <b>prix complet</b>. <button class="linkbtn" type="button" data-rac>Indiquez les revenus du résident</button> pour voir le reste à charge de la famille.</p>`}
+
+      <div class="actions">
+        ${e.t ? `<a class="btn primary" href="tel:${e.t}">${ICON.phone}${fmtTel(e.t)}</a>` : ""}
+        <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${e.la},${e.lo}" target="_blank" rel="noopener">${ICON.route}Itinéraire</a>
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${ICON.review}Avis Google</a>
+      </div>
+
+      <div class="acc">
+        ${TABS.map(([id, label]) => { const open = openSections.has(id); return `<section class="acc-item${open ? " open" : ""}">
+          <h3 class="acc-h"><button class="acc-btn" type="button" id="acc-${id}" aria-expanded="${open}" aria-controls="acc-p-${id}" data-acc="${id}">
+            <span>${label}</span><svg class="acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
+          <div class="acc-p" id="acc-p-${id}" role="region" aria-labelledby="acc-${id}"${open ? "" : " hidden"}>${panels[id]}</div>
+        </section>`; }).join("")}
+      </div>
+      <p class="note" style="margin-top:18px">N° FINESS ${e.id} · <a href="https://www.pour-les-personnes-agees.gouv.fr/annuaire-ehpad-et-maisons-de-retraite" target="_blank" rel="noopener">Annuaire officiel</a></p>
+    </div>`;
+}
+
+// Sections dépliables : un clic ouvre ou referme ; plusieurs peuvent être ouvertes
+function toggleSection(id) {
+  const btn = $(`acc-${id}`), open = btn.getAttribute("aria-expanded") !== "true";
+  btn.setAttribute("aria-expanded", open);
+  $(`acc-p-${id}`).hidden = !open;
+  btn.closest(".acc-item").classList.toggle("open", open);
+  open ? openSections.add(id) : openSections.delete(id);
+}
+let listScroll = 0;
+function openDetail(id, { fromMap = false } = {}) {
+  const e = byId[id]; if (!e) return;
+  if (!$("detail").hidden && state.selected === id) return;
+  if ($("detail").hidden) listScroll = $("scroll").scrollTop;
+  state.selected = id;
+  openSections.clear();
+  $("detail").innerHTML = detailHtml(e);
+  $("results-view").hidden = true; $("search-zone").hidden = true; $("detail").hidden = false;
+  $("scroll").scrollTop = 0;
+  $("detail-title").focus({ preventScroll: true });
+  markSelected();
+  if (fromMap && isMobile()) setView("list");
+}
+function closeDetail() {
+  state.selected = null;
+  $("detail").hidden = true; $("results-view").hidden = false; $("search-zone").hidden = false;
+  renderList();
+  $("scroll").scrollTop = listScroll;
+  markSelected();
+}
+$("detail").addEventListener("click", ev => {
+  if (ev.target.closest("#back")) { closeDetail(); return; }
+  const acc = ev.target.closest("[data-acc]"); if (acc) { toggleSection(acc.dataset.acc); return; }
+  const star = ev.target.closest("[data-star]"); if (star) { toggleSelection(star.dataset.star); return; }
+
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("detail").hidden && !document.querySelector("dialog[open]")) closeDetail(); });
+
+// ---------- Ma sélection et comparaison ----------
+function toggleSelection(id) {
+  if (inSel(id)) selection = selection.filter(x => x !== id);
+
+  else selection.push(id);
+  store.set("ehpad-selection", selection);
+  $("sel-count").textContent = selection.length;
+  $("sel-count").classList.remove("bump"); void $("sel-count").offsetWidth; $("sel-count").classList.add("bump");
+  document.querySelectorAll(`[data-star="${id}"]`).forEach(b => {
+    b.setAttribute("aria-pressed", inSel(id));
+    const span = b.querySelector("span"); if (span) span.textContent = inSel(id) ? "Dans ma sélection" : "Ajouter à ma sélection";
+    if (b.classList.contains("star")) b.setAttribute("aria-label", `${inSel(id) ? "Retirer de" : "Ajouter à"} ma sélection`);
+  });
+  if ($("compare").open) renderCompare();
+}
+$("sel-count").textContent = selection.length;
+
+function renderCompare() {
+  const items = selection.map(id => byId[id]);
+  if (!items.length) {
+    $("compare-body").innerHTML = `<div class="empty"><b>Votre sélection est vide</b>Cliquez sur l'étoile ★ d'un EHPAD pour l'ajouter. Vous pourrez ensuite comparer côte à côte tous les établissements choisis.</div>`;
+    return;
+  }
+  const rows = [
+    ["Ville", e => esc(e.ville)],
+    ...(state.center ? [[`Distance de ${esc(state.center.nom)}`, e => fmtKm(Commune.distanceKm(state.center.lat, state.center.lon, e.la, e.lo)), e => Commune.distanceKm(state.center.lat, state.center.lon, e.la, e.lo), "min"]] : []),
+    ["Statut", e => e.st ? STATUTS[e.st] : "–"],
+    ...(rac() ? [["Reste à charge famille / mois", e => e.mois != null ? eur(e.mois) : "–", e => e.mois, "min"]] : []),
+    ["Prix estimé / mois", e => e.prix != null ? eur(e.prix) : "–", e => e.prix, "min"],
+    ["Chambre seule / jour", e => e.pc != null ? eur(e.pc, 2) : "–", e => e.pc, "min"],
+    ["Note HAS", e => e.q ? `<span class="lvl lvl-${e.q}">${e.q}</span> ${NIVEAUX[e.q]}` : "Pas encore évalué", e => e.q ? "ABCD".indexOf(e.q) : null, "min"],
+  ];
+  const best = (get, dir) => {
+    const vals = items.map(get).filter(v => v != null);
+    if (vals.length < 2 || new Set(vals).size < 2) return null;
+    return dir === "min" ? Math.min(...vals) : Math.max(...vals);
+  };
+  $("compare-body").innerHTML = `<div class="cmp-top"><span><b>${items.length} EHPAD</b> dans votre sélection${items.length > 3 ? " · faites défiler vers la droite pour tout voir →" : ""}</span>
+    <button class="btn ghost" type="button" data-clear-sel>Vider la sélection</button></div>
+  <div style="overflow-x:auto"><table class="cmp-table">
+    <thead><tr><th scope="col"><span class="sr-only">Critère</span></th>${items.map(e => `<th scope="col" class="cmp-col"><button class="cmp-x" type="button" data-star="${e.id}" aria-label="Retirer ${esc(e.nom)} de la sélection" title="Retirer de la sélection">×</button>${esc(e.nom)}
+      <div><button class="btn ghost" style="padding:2px 6px;min-height:0;font-size:12.5px" type="button" data-open="${e.id}">Voir la fiche</button></div></th>`).join("")}</tr></thead>
+    <tbody>${rows.map(([label, fmt, get, dir]) => { const b = get ? best(get, dir) : null;
+      return `<tr><th scope="row">${label}</th>${items.map(e => `<td class="${b != null && get(e) === b ? "best" : ""}">${fmt(e)}</td>`).join("")}</tr>`; }).join("")}</tbody>
+  </table></div>
+  <p class="note">Sur fond vert : la meilleure valeur de la sélection pour ce critère.</p>`;
+}
+$("open-compare").addEventListener("click", () => { renderCompare(); $("compare").showModal(); });
+$("compare-body").addEventListener("click", ev => {
+  if (ev.target.closest("[data-clear-sel]")) {
+    if (!confirm(`Retirer les ${selection.length} EHPAD de votre sélection ?`)) return;
+    const ids = [...selection]; ids.forEach(id => toggleSelection(id)); return;
+  }
+  const s = ev.target.closest("[data-star]"); if (s) { toggleSelection(s.dataset.star); return; }
+  const o = ev.target.closest("[data-open]"); if (o) { $("compare").close(); openDetail(o.dataset.open); if (isMobile()) setView("list"); }
+});
+$("open-about").addEventListener("click", () => $("about").showModal());
+document.querySelectorAll("dialog").forEach(d => {
+  d.addEventListener("click", ev => { if (ev.target === d || ev.target.closest("[data-close]")) d.close(); });
+});
+
+// ---------- Carte détaillée : Leaflet + fond OpenStreetMap France ----------
+const tooltip = $("tooltip");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function colorOf() { return "#dc2755"; }   // couleur unique : prix et note sont sur les étiquettes
+const FRANCE_VIEW = [[41.3, -5.2], [51.1, 9.6]];
+const isDark = () => document.documentElement.dataset.theme === "dark" ||
+  (document.documentElement.dataset.theme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+const map = L.map("map", { zoomControl: false, minZoom: 3, maxZoom: 19, zoomSnap: 0.5, zoomDelta: 1, wheelPxPerZoomLevel: 90 });
+// Fond OpenStreetMap France : détaillé (villages, rivières, chemins), noms en français, gratuit et sans clé
+L.tileLayer("https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", {
+  subdomains: "abc", maxZoom: 19, className: isDark() ? "tiles-dark" : "",
+  attribution: '© les contributeurs d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · fond <a href="https://www.openstreetmap.fr/" target="_blank" rel="noopener">OSM France</a>',
+}).addTo(map);
+map.fitBounds(FRANCE_VIEW);
+map.createPane("pts"); map.getPane("pts").style.zIndex = 450;
+const ptsRenderer = L.canvas({ pane: "pts", padding: 0.4 });
+let animateZoom = false;
+
+// Départements : contours discrets, cliquables tant qu'on regarde à l'échelle d'une région
+const DEP_CLICK_MAX_ZOOM = 9;
+const depStyle = code => code === state.dep
+  ? { color: "#dc2755", weight: 3, opacity: .9, fillColor: "#fbd93a", fillOpacity: .12 }
+  : { color: "#5a0b1f", weight: 1, opacity: .28, fillColor: "#fbd93a", fillOpacity: 0 };
+const depLayer = L.geoJSON(window.FRANCE_DEPS, {
+  style: f => depStyle(f.properties.code),
+  onEachFeature: (f, layer) => {
+    layer.on("mousemove", ev => {
+      if (map.getZoom() >= DEP_CLICK_MAX_ZOOM) return;
+      showDepTip(ev.originalEvent, f);
+      if (f.properties.code !== state.dep) layer.setStyle({ opacity: .7, weight: 2, fillOpacity: .06 });
+    });
+    layer.on("mouseout", () => { hideTip(); layer.setStyle(depStyle(f.properties.code)); });
+    layer.on("click", ev => { if (map.getZoom() >= DEP_CLICK_MAX_ZOOM) return; L.DomEvent.stop(ev); selectDep(f.properties.code); });
+  },
+}).addTo(map);
+const depBounds = code => depLayer.getLayers().find(l => l.feature.properties.code === code)?.getBounds();
+
+// ---------- Périmètre autour d'une ville : cercle sur la carte ----------
+const radiusLayer = L.layerGroup().addTo(map);
+function drawRadius() {
+  radiusLayer.clearLayers();
+  if (!state.center) return;
+  const c = [state.center.lat, state.center.lon];
+  L.circle(c, { radius: state.rayon * 1000, color: "#5a0b1f", weight: 2, dashArray: "6 6", fillColor: "#fbd93a", fillOpacity: .14, interactive: false }).addTo(radiusLayer);
+  L.circleMarker(c, { radius: 5, color: "#fff", weight: 2, fillColor: "#5a0b1f", fillOpacity: 1, interactive: false }).addTo(radiusLayer);
+}
+
+// ---------- Points des EHPAD (canvas : rapide même avec 7 400 points) ----------
+const markers = new Map();
+let hlId = null, pillIds = new Set(), pillMode = false;
+function ptStyle(e) {
+  const sel = e.id === state.selected, hl = e.id === hlId, pill = pillIds.has(e.id);
+  const z = map.getZoom(), base = pillMode ? 4 : z < 7 ? 2.6 : z < 10 ? 4 : 6;
+  return { radius: pill ? 0.1 : sel ? 9 : hl ? 8 : base, color: sel || hl ? "#5a0b1f" : "#ffffff", weight: sel || hl ? 2.5 : 1,
+           opacity: pill ? 0 : 1, fillColor: colorOf(), fillOpacity: pill ? 0 : 1 };
+}
+function markerFor(e) {
+  let m = markers.get(e.id);
+  if (!m) {
+    m = L.circleMarker([e.la, e.lo], { renderer: ptsRenderer, ...ptStyle(e) });
+    m.on("mouseover", ev => showPtTip(ev.originalEvent, e));
+    m.on("mousemove", ev => showPtTip(ev.originalEvent, e));
+    m.on("mouseout", hideTip);
+    m.on("click", ev => { L.DomEvent.stop(ev); openDetail(e.id, { fromMap: true }); });
+    markers.set(e.id, m);
+  }
+  return m;
+}
+const ptLayer = L.layerGroup();   // plus affiché : les EHPAD sont représentés par les étiquettes de prix et les bulles de regroupement
+let shownIds = new Set();
+function renderPoints() {
+  const next = new Set(shown.map(e => e.id));
+  for (const id of shownIds) if (!next.has(id)) ptLayer.removeLayer(markers.get(id));
+  for (const e of shown) { const m = markerFor(e); if (!shownIds.has(e.id)) ptLayer.addLayer(m); }
+  shownIds = next;
+  drawRadius();
+  restyleAll();
+  schedulePills();
+}
+function restyleAll() { for (const e of shown) markers.get(e.id)?.setStyle(ptStyle(e)); }
+function restyle(id) { const e = byId[id], m = id && markers.get(id); if (e && m) { m.setStyle(ptStyle(e)); if (id === state.selected || id === hlId) m.bringToFront(); } }
+
+// ---------- Étiquettes de prix et bulles de regroupement ----------
+// Chaque EHPAD visible a son étiquette « prix + note ». Quand des étiquettes se chevaucheraient,
+// les EHPAD proches sont regroupés dans une bulle qui donne leur nombre ; un clic sur la bulle zoome dessus.
+const CL_DX = 96, CL_DY = 38;   // taille d'une étiquette : en deçà, deux EHPAD sont regroupés
+let pillFrame = 0, clusters = [], clusterOf = new Map();
+function schedulePills() { cancelAnimationFrame(pillFrame); pillFrame = requestAnimationFrame(renderPills); }
+const shortEur = v => `${nf(Math.round(v / 10) * 10)} €`;
+function renderPills() {
+  const box = $("pills"), view = map.getBounds().pad(0.05);
+  const vis = [];
+  for (const e of shown) {
+    if (!view.contains([e.la, e.lo])) continue;
+    const p = map.latLngToContainerPoint([e.la, e.lo]);
+    vis.push({ e, x: p.x, y: p.y });
+  }
+  // L'EHPAD ouvert garde toujours son étiquette
+  const selV = vis.find(v => v.e.id === state.selected);
+  const groups = [], grid = new Map(), cell = (cx, cy) => `${cx}:${cy}`;
+  for (const v of vis) {
+    if (v === selV) continue;
+    const cx = Math.floor(v.x / CL_DX), cy = Math.floor(v.y / CL_DY);
+    let g = null;
+    for (let i = -1; i <= 1 && !g; i++) for (let j = -1; j <= 1 && !g; j++)
+      for (const c of grid.get(cell(cx + i, cy + j)) || []) if (Math.abs(c.x - v.x) < CL_DX && Math.abs(c.y - v.y) < CL_DY) { g = c; break; }
+    if (g) { g.items.push(v); continue; }
+    g = { x: v.x, y: v.y, items: [v] };
+    groups.push(g);
+    const k = cell(cx, cy); (grid.get(k) || grid.set(k, []).get(k)).push(g);
+  }
+  if (selV) groups.push({ x: selV.x, y: selV.y, items: [selV] });
+  clusters = groups;
+  const existing = new Map([...box.children].map(el => [el.dataset.key, el])), keep = new Set();
+  clusterOf = new Map();
+  for (const g of groups) {
+    const single = g.items.length === 1, e0 = g.items[0].e;
+    const key = single ? `p:${e0.id}` : `c:${e0.id}`;
+    let el = existing.get(key);
+    if (!el) {
+      el = document.createElement("button");
+      el.type = "button"; el.dataset.key = key; el.tabIndex = -1;
+      if (single) {
+        el.dataset.id = e0.id;
+        el.className = `pill pill-in${e0.mois != null ? "" : " na"}${e0.q ? "" : " noq"}`;
+        el.innerHTML = `${e0.mois != null ? shortEur(e0.mois) : "Prix ?"}${e0.q ? `<span class="lvl lvl-${e0.q}">${e0.q}</span>` : ""}`;
+      } else el.className = "pill cluster pill-in";
+      box.append(el);
+    }
+    keep.add(key);
+    if (single) {
+      el.classList.toggle("sel", e0.id === state.selected);
+      el.classList.toggle("hl", e0.id === hlId);
+      el.style.left = `${g.x}px`; el.style.top = `${g.y}px`;
+    } else {
+      const n = g.items.length, mx = g.items.reduce((s, v) => s + v.x, 0) / n, my = g.items.reduce((s, v) => s + v.y, 0) / n;
+      if (el.dataset.n !== String(n)) { el.dataset.n = n; el.textContent = nf(n); el.setAttribute("aria-label", `${n} EHPAD, zoomer`); }
+      el.style.setProperty("--d", `${Math.round(Math.min(58, 34 + Math.log10(n) * 11))}px`);
+      el.style.left = `${mx}px`; el.style.top = `${my}px`;
+      el.classList.toggle("hl", g.items.some(v => v.e.id === hlId));
+      el._group = g;
+      for (const v of g.items) clusterOf.set(v.e.id, el);
+    }
+  }
+  for (const [k, el] of existing) if (!keep.has(k)) el.remove();
+}
+function zoomOnCluster(g) {
+  const b = L.latLngBounds(g.items.map(v => [v.e.la, v.e.lo]));
+  const z = map.getBoundsZoom(b, false, L.point(60, 60));
+  if (z <= map.getZoom()) map.setView(b.getCenter(), map.getZoom() + 2);   // EHPAD presque au même endroit
+  else map.fitBounds(b, { padding: [60, 60], maxZoom: 18 });
+}
+function showClusterTip(ev, g) {
+  const p = g.items.map(v => v.e.mois).filter(v => v != null);
+  const lo = Math.min(...p), hi = Math.max(...p);
+  placeTip(ev, `<b>${nf(g.items.length)} EHPAD dans ce secteur</b>${p.length ? `${rac() ? "Reste à charge" : "Prix"} : ${lo === hi ? eur(lo) : `de ${eur(lo)} à ${eur(hi)}`} /mois` : "Prix non communiqués"}
+    <div class="note" style="margin-top:4px">Cliquez pour zoomer et voir le prix de chacun</div>`);
+}
+$("pills").addEventListener("click", ev => {
+  const c = ev.target.closest(".cluster"); if (c) { hideTip(); zoomOnCluster(c._group); return; }
+  const p = ev.target.closest(".pill"); if (p) openDetail(p.dataset.id, { fromMap: true });
+});
+$("pills").addEventListener("mouseover", ev => {
+  const c = ev.target.closest(".cluster"); if (c) { showClusterTip(ev, c._group); return; }
+  const p = ev.target.closest(".pill"); if (p) { highlightPoint(p.dataset.id); showPtTip(ev, byId[p.dataset.id]); }
+});
+$("pills").addEventListener("mousemove", ev => {
+  const c = ev.target.closest(".cluster"); if (c) { showClusterTip(ev, c._group); return; }
+  const p = ev.target.closest(".pill"); if (p) showPtTip(ev, byId[p.dataset.id]);
+});
+$("pills").addEventListener("mouseout", ev => { if (!ev.relatedTarget?.closest?.(".pill")) { hideTip(); highlightPoint(null); } });
+// Pendant l'animation de zoom, on masque les étiquettes puis on les replace
+map.on("zoomstart", () => { $("pills").style.opacity = 0; hideTip(); });
+map.on("zoomend", () => { restyleAll(); renderPills(); $("pills").style.opacity = 1; $("hint").hidden = map.getZoom() >= 7; });
+map.on("move", () => { if ($("pills").style.opacity !== "0") schedulePills(); });
+map.on("moveend", schedulePills);
+
+// ---------- Cadrage ----------
+const fit = (b, maxZoom) => b && b.isValid() && map.fitBounds(b, { padding: [36, 36], maxZoom, animate: animateZoom });
+function resetZoom() { map.fitBounds(FRANCE_VIEW, { animate: animateZoom }); }
+function zoomToPoint(e) { if (e) map.flyTo([e.la, e.lo], Math.max(map.getZoom(), 15)); }
+function fitToResults() {
+  if (state.center) { fit(L.latLng(state.center.lat, state.center.lon).toBounds(state.rayon * 2000), 16); return; }
+  if (state.dep) { fit(depBounds(state.dep), 12); return; }
+  if (!shown.length || shown.length === EHPAD.length) { resetZoom(); return; }
+  fit(L.latLngBounds(shown.map(e => [e.la, e.lo])), 15);
+}
+$("zoom-in").addEventListener("click", () => map.zoomIn());
+$("zoom-out").addEventListener("click", () => map.zoomOut());
+$("zoom-reset").addEventListener("click", () => { if (state.dep) { state.dep = ""; $("dep").value = ""; apply(); } resetZoom(); });
+document.querySelectorAll("[data-dom]").forEach(b => b.addEventListener("click", () => fit(depBounds(b.dataset.dom), 11)));
+
+function selectDep(code) {
+  if (state.dep === code) { fit(depBounds(code), 12); return; }
+  state.dep = code; $("dep").value = code;
+  if (!$("detail").hidden) closeDetail();
+  apply({ fit: true });
+}
+function updateDepHighlight() { depLayer.eachLayer(l => l.setStyle(depStyle(l.feature.properties.code))); }
+let prevSel = null;
+function markSelected() {
+  const old = prevSel; prevSel = state.selected;
+  restyle(old); restyle(state.selected);
+  document.querySelectorAll(".pill").forEach(p => p.classList.toggle("sel", p.dataset.id === state.selected));
+  schedulePills();   // l'EHPAD ouvert sort de sa bulle pour montrer son étiquette
+}
+function highlightPoint(id) {
+  const old = hlId; hlId = id;
+  restyle(old); restyle(id);
+  document.querySelectorAll(".pill").forEach(p => p.classList.toggle("hl", p.dataset.id === id));
+  if (id && clusterOf.get(id)) clusterOf.get(id).classList.add("hl");   // EHPAD survolé dans la liste : sa bulle s'allume
+}
+
+function placeTip(ev, html) {
+  tooltip.innerHTML = html; tooltip.style.opacity = 1;
+  const box = $("mapwrap").getBoundingClientRect(), tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+  let x = ev.clientX - box.left + 14, y = ev.clientY - box.top + 14;
+  if (x + tw > box.width - 8) x = ev.clientX - box.left - tw - 14;
+  if (y + th > box.height - 8) y = ev.clientY - box.top - th - 14;
+  tooltip.style.left = x + "px"; tooltip.style.top = y + "px";
+}
+function hideTip() { tooltip.style.opacity = 0; }
+function showPtTip(ev, e) {
+  placeTip(ev, `<b>${esc(e.nom)}</b>${esc(e.ville)}<br>${e.mois != null ? (rac() ? `Reste à charge ≈ ${eur(e.mois)} /mois` : `≈ ${eur(e.mois)} /mois`) : "Prix non communiqué"}${e.q ? ` · note ${e.q}` : ""}${e.st ? ` · ${STATUTS[e.st]}` : ""}
+    <div class="note" style="margin-top:4px">Cliquez pour ouvrir la fiche</div>`);
+}
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+function showDepTip(ev, f) {
+  const code = f.properties.code, list = shown.filter(e => e.d === code), prices = list.map(e => e.mois).filter(v => v != null);
+  placeTip(ev, `<b>${esc(depLabel(code))}</b>${nf(list.length)} EHPAD${list.length > 1 ? " affichés" : " affiché"}${prices.length ? `<br>${rac() ? "reste à charge médian" : "prix médian"} ≈ ${eur(median(prices))} /mois` : ""}
+    <div class="note" style="margin-top:4px">Cliquez pour zoomer sur le département</div>`);
+}
+// ---------- Contrôles ----------
+let qTimer;
+$("q").addEventListener("input", () => {
+  $("q-clear").hidden = !$("q").value;
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => { state.q = $("q").value.trim(); apply({ fit: !!state.q }); }, 220);
+});
+$("q-clear").addEventListener("click", () => { $("q").value = ""; $("q-clear").hidden = true; state.q = ""; apply(); $("q").focus(); });
+$("dep").addEventListener("change", () => { state.dep = $("dep").value; if (state.dep && state.center) setCenter(null, { silent: true }); apply({ fit: true }); });
+// Budget : minimum et maximum en €/mois (appliqué après une courte pause de saisie)
+let priceTimer;
+function readBudget() {
+  const min = Math.max(0, Math.round(+$("pmin").value || 0)), max = Math.max(0, Math.round(+$("pmax").value || 0));
+  const invalid = min && max && min > max;
+  $("price-error").hidden = !invalid;
+  $("pmin").setAttribute("aria-invalid", !!invalid); $("pmax").setAttribute("aria-invalid", !!invalid);
+  if (invalid) return;
+  if (min === state.pmin && max === state.pmax) return;
+  state.pmin = min; state.pmax = max; apply();
+}
+for (const id of ["pmin", "pmax"]) {
+  $(id).addEventListener("input", () => { clearTimeout(priceTimer); priceTimer = setTimeout(readBudget, 450); });
+  $(id).addEventListener("change", () => { clearTimeout(priceTimer); readBudget(); });
+}
+// Repères : prix le plus bas et le plus haut parmi les EHPAD, arrondis à la centaine
+{
+  const prices = EHPAD.map(e => e.prix).filter(Boolean);
+  $("pmin").placeholder = nf(Math.floor(Math.min(...prices) / 100) * 100);
+  $("pmax").placeholder = nf(Math.ceil(Math.max(...prices) / 100) * 100);
+}
+// Revenus du futur résident : recalcul du reste à charge après une courte pause de saisie
+let revenuTimer;
+$("revenu").addEventListener("input", () => { clearTimeout(revenuTimer); revenuTimer = setTimeout(() => setRevenu($("revenu").value), 450); });
+$("revenu").addEventListener("change", () => { clearTimeout(revenuTimer); setRevenu($("revenu").value); });
+$("sort").addEventListener("change", () => { state.sort = $("sort").value; shown.sort(SORTS[state.sort]); state.limit = 40; renderList(); $("scroll").scrollTop = 0; });
+document.querySelectorAll(".seg[data-filter]").forEach(seg => seg.addEventListener("click", ev => {
+  const b = ev.target.closest(".toggle"); if (!b) return;
+  const name = seg.dataset.filter, v = b.dataset.value;
+  if (name === "statut") { state.statut.has(v) ? state.statut.delete(v) : state.statut.add(v); syncSeg("statut", [...state.statut]); apply(); }
+  else if (name === "qual") { state.qual = v; syncSeg("qual", [v]); apply(); }
+}));
+$("needs").addEventListener("change", ev => { const i = ev.target; if (i.type !== "checkbox") return; i.checked ? state.needs.add(i.value) : state.needs.delete(i.value); apply(); });
+
+// ---------- Autour d'une ville ----------
+const nearAc = Commune.attachCommuneSearch($("near"), $("near-list"), {
+  onPick: c => setCenter(c),
+  onClear: () => setCenter(null),
+});
+function setCenter(c, { silent = false } = {}) {
+  state.center = c ? { nom: c.nom, lat: +c.lat, lon: +c.lon, cp: c.cp || "" } : null;
+  if (c && state.dep) { state.dep = ""; $("dep").value = ""; }   // une ville remplace le département
+  if (!c) nearAc.set(null); else if (!$("near").value) nearAc.set(c);
+  $("sort-distance").hidden = !c;
+  if (c && state.sort !== "distance") { state.sort = "distance"; $("sort").value = "distance"; }
+  if (!c && state.sort === "distance") { state.sort = "prix"; $("sort").value = "prix"; }
+  document.querySelector(".near").classList.toggle("off", !c);
+  if (!silent) { if (!$("detail").hidden) closeDetail(); apply({ fit: !!c }); }
+}
+let rayonTimer;
+$("rayon").addEventListener("input", () => {
+  state.rayon = +$("rayon").value; $("rayon-out").textContent = `${state.rayon} km`;
+  clearTimeout(rayonTimer); rayonTimer = setTimeout(() => { if (state.center) apply({ fit: true }); }, 250);
+});
+// ---------- Mobile : bascule liste / carte ----------
+const isMobile = () => window.matchMedia("(max-width: 860px)").matches;
+function setView(v) {
+  document.body.dataset.view = v;
+  $("view-switch").querySelector("span").textContent = v === "map" ? "Voir la liste" : "Voir la carte";
+  if (v === "map") requestAnimationFrame(() => { map.invalidateSize(); schedulePills(); });
+}
+$("view-switch").addEventListener("click", () => setView(document.body.dataset.view === "map" ? "list" : "map"));
+
+// ---------- Démarrage ----------
+let resizeTimer;
+let needFit = true;   // cadrage initial refait dès que la carte connaît sa taille
+new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => {
+  map.invalidateSize();
+  if (needFit && map.getSize().x > 0) { needFit = false; animateZoom = false; fitToResults(); animateZoom = true; }
+  schedulePills();
+}, 120); }).observe($("mapwrap"));
+// Filtres reçus depuis la page d'accueil (?ville=…&lat=…&lon=…&rayon=…&pmin=…&pmax=…&has=A|AB)
+{
+  const p = new URLSearchParams(location.search);
+  const r = +p.get("rayon");
+  if (r >= 5 && r <= 100) { state.rayon = r; $("rayon").value = r; $("rayon-out").textContent = `${r} km`; }
+  const lat = parseFloat(p.get("lat")), lon = parseFloat(p.get("lon"));
+  if (p.get("ville") && isFinite(lat) && isFinite(lon)) {
+    const c = { nom: p.get("ville"), lat, lon, cp: p.get("cp") || "" };
+    nearAc.set(c); setCenter(c, { silent: true });
+  } else document.querySelector(".near").classList.add("off");
+  const pmin = +p.get("pmin") || 0, pmax = +p.get("pmax") || 0;
+  if (pmin && pmax && pmin > pmax) { /* incohérent : ignoré */ }
+  else { state.pmin = pmin; state.pmax = pmax; if (pmin) $("pmin").value = pmin; if (pmax) $("pmax").value = pmax; }
+  setRevenu(p.get("revenu"), { silent: true });
+  const has = p.get("has");
+  if (has === "A" || has === "AB") { state.qual = has; syncSeg("qual", [has]); }
+}
+$("sort").value = state.sort;   // le menu affiche le tri réellement appliqué
+apply({ fit: true });
+animateZoom = true;
+if (location.hash === "#selection") { renderCompare(); $("compare").showModal(); }
+</script>
+</body>
+</html>
