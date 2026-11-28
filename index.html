@@ -440,6 +440,15 @@ function track(name) {
   if (window.goatcounter?.count) gcSend(evt); else gcQueue.push(evt);
 }
 const pause = ms => new Promise(r => setTimeout(r, ms));
+// Temps entre l'arrivée sur la page et le clic final, envoyé par tranche (ex. accueil-C-temps-1-2min) :
+// GoatCounter ne compte que des événements, on mesure donc la durée ici puis on envoie sa tranche.
+const T0 = performance.now();
+const TRANCHES = [[30, "0-30s"], [60, "30s-1min"], [120, "1-2min"], [300, "2-5min"], [Infinity, "plus-5min"]];
+function trackClic() {
+  const s = (performance.now() - T0) / 1000;
+  track("clic");
+  track(`temps-${TRANCHES.find(([max]) => s < max)[1]}`);
+}
 track("vue");
 try { $("sel-count").textContent = (JSON.parse(localStorage.getItem("ehpad-selection")) || []).length; } catch { /* stockage indisponible */ }
 
@@ -508,7 +517,7 @@ $("finder").addEventListener("submit", async ev => {
   const rev = revenu();
   if (Number.isNaN(rev)) { $("revenu-err").hidden = false; $("revenu").setAttribute("aria-invalid", "true"); $("revenu").focus(); return; }
   if (rev) p.set("revenu", rev);
-  track("clic"); await pause(250);
+  trackClic(); await pause(300);
   location.href = "recherche.html" + (p.toString() ? "?" + p : "");
 });
 // ---------- Version C : une question par écran ----------
@@ -602,7 +611,7 @@ $("c-go").addEventListener("click", async () => {
   if (C.rev) { p.set("revenu", C.rev); p.set("tranche", "1"); }
   if (C.needs.size) p.set("besoins", [...C.needs].join(","));
   if (C.pour) p.set("pour", C.pour);
-  track("clic"); await pause(250);
+  trackClic(); await pause(300);
   location.href = "recherche.html" + (p.toString() ? "?" + p : "");
 });
 if (AB === "C") { $("c-bar").style.width = "25%"; }

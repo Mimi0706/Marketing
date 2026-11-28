@@ -30,7 +30,7 @@ Chaque visiteur est tiré au sort (50/50) à sa première visite, et garde ensui
 
 L'ancienne version A (trois filtres côte à côte) ne fait plus partie du test.
 
-Mesure : taux de conversion = clics sur « Voir les EHPAD » ÷ visites de l'accueil, pour chaque version. Événements envoyés : `accueil-B-vue`, `accueil-B-clic`, `accueil-C-vue`, `accueil-C-etape2`, `accueil-C-etape3`, `accueil-C-etape4`, `accueil-C-clic` (les étapes de C montrent à quelle question les visiteurs abandonnent).
+Mesure : taux de conversion = clics sur « Voir les EHPAD » ÷ visites de l'accueil, pour chaque version. Événements envoyés : `accueil-B-vue`, `accueil-B-clic`, `accueil-C-vue`, `accueil-C-etape2`, `accueil-C-etape3`, `accueil-C-etape4`, `accueil-C-clic` (les étapes de C montrent à quelle question les visiteurs abandonnent). Au clic, la durée depuis l'arrivée sur la page est aussi envoyée par tranche : `accueil-B-temps-0-30s`, `-30s-1min`, `-1-2min`, `-2-5min`, `-plus-5min` (idem pour C).
 
 - Comptage avec [GoatCounter](https://www.goatcounter.com/) (gratuit, sans cookie) : créer un compte, puis mettre son code dans `GOATCOUNTER_CODE` en haut du script de `index.html`. Sans code, rien n'est envoyé.
 - Forcer une version pour une démo : `index.html?ab=B` ou `index.html?ab=C`.
