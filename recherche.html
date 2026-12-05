@@ -721,9 +721,7 @@ function setRevenu(v, { silent = false } = {}) {
 }
 function renderRac() {
   const on = rac(), r = eur(state.revenu);
-  $("rac-banner").innerHTML = on
-    ? `<div class="rac-box"><span class="big">Prix affiché = <em>reste à charge</em> pour la famille</span></div>`
-    : "";   // sans revenus indiqués : pas de bandeau
+  $("rac-banner").innerHTML = "";   // bandeau retiré à la demande de l'équipe (le rappel reste au-dessus de la liste)
   $("rac-note").innerHTML = `<p class="rac-note${on ? "" : " full"}">${on
     ? `Les montants sont des <b>restes à charge pour la famille</b> : prix de l'EHPAD moins 90&nbsp;% des revenus du résident (${r}/mois${state.tranche ? ", milieu de la tranche choisie" : ""}).`
     : `Les montants sont des <b>prix complets</b> par mois, avant aides.`}</p>`;
@@ -1224,7 +1222,7 @@ function restyle(id) { const e = byId[id], m = id && markers.get(id); if (e && m
 const CL_DX = 96, CL_DY = 38;   // taille d'une étiquette : en deçà, deux EHPAD sont regroupés
 let pillFrame = 0, clusters = [], clusterOf = new Map();
 function schedulePills() { cancelAnimationFrame(pillFrame); pillFrame = requestAnimationFrame(renderPills); }
-const shortEur = v => `${nf(Math.round(v / 10) * 10)} €`;
+const shortEur = v => eur(v);   // montant exact, identique à celui de la fiche et de la liste
 function renderPills() {
   const box = $("pills"), view = map.getBounds().pad(0.05);
   const vis = [];

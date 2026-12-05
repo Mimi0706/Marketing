@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<title>Ehpadvisor · Diaporama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Open+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #5a0b1f; --ink-2: #7a1530; --rasp: #dc2755; --sun: #fbd93a; --orange: #f28a10; --cream: #fff3c4; --page: #fdf3d0;
+    --text: #2b1a1e; --text-2: #5b4a4e; --muted: #86767a; --white: #ffffff; --teal: #0d4a47; --teal-2: #1f7f78;
+    --blue: #2a78d6; --green: #1baf7a; --orange-2: #eb6834;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1a0a0f; overflow: hidden; }
+  body { font: 24px/1.45 Lato, system-ui, sans-serif; color: var(--text); }
+  h1, h2, h3, .big, .num { font-family: "Open Sans", system-ui, sans-serif; }
+
+  /* ---------- Cadre 16:9 (1280 × 720) mis à l'échelle de l'écran ---------- */
+  .deck { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; }
+  .slide { position: absolute; inset: 0; padding: 56px 72px 48px; background: var(--white); overflow: hidden; display: none; flex-direction: column; }
+  .slide.on { display: flex; }
+  .slide.dark { background: var(--ink); color: #fff; }
+  .slide.cream { background: var(--page); }
+  .slide h2 { font-size: 40px; font-weight: 800; color: var(--ink); margin: 0 0 6px; line-height: 1.12; letter-spacing: -.01em; max-width: 1100px; }
+  .slide.dark h2 { color: #fff; }
+  .kicker { font: 800 15px "Open Sans", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--rasp); margin: 0 0 10px; }
+  .slide.dark .kicker { color: var(--sun); }
+  .lead { font-size: 23px; color: var(--text-2); margin: 4px 0 0; max-width: 1060px; }
+  .slide.dark .lead { color: rgba(255,255,255,.88); }
+  .content { flex: 1; display: flex; gap: 40px; margin-top: 26px; min-height: 0; }
+  .col { flex: 1; min-width: 0; }
+  .src { position: absolute; left: 72px; bottom: 18px; font-size: 13px; color: var(--muted); }
+  .slide.dark .src { color: rgba(255,255,255,.6); }
+  .pager { position: absolute; right: 26px; bottom: 16px; font: 700 13px Lato, sans-serif; color: var(--muted); }
+  .slide.dark .pager { color: rgba(255,255,255,.6); }
+  /* Motif : cercles soleil / orange, repris de la charte du site */
+  .sun { position: absolute; border-radius: 50%; pointer-events: none; }
+  .sun.s1 { width: 360px; height: 360px; background: var(--sun); right: -140px; top: -170px; }
+  .sun.s2 { width: 170px; height: 170px; background: var(--orange); right: 170px; top: -110px; }
+  .sun.s3 { width: 220px; height: 220px; background: var(--rasp); opacity: .55; left: -110px; bottom: -130px; }
+
+  /* Blocs */
+  .card { background: var(--page); border-radius: 26px; padding: 22px 26px; }
+  .slide.cream .card { background: var(--white); box-shadow: 0 6px 20px rgba(90,11,31,.1); }
+  .card h3 { margin: 0 0 6px; font-size: 22px; color: var(--ink); }
+  .card p { margin: 0; font-size: 19px; color: var(--text-2); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .ico { width: 50px; height: 50px; border-radius: 50%; background: var(--rasp); color: #fff; display: grid; place-items: center; font-size: 24px; margin-bottom: 12px; }
+  .ico.sun-bg { background: var(--sun); color: var(--ink); } .ico.ink-bg { background: var(--ink); } .ico.or-bg { background: var(--orange); }
+  .market .stat .num { font-size: 50px; }
+  .stat .num { display: block; font-size: 64px; font-weight: 800; color: var(--rasp); line-height: 1; letter-spacing: -.02em; }
+  .stat .lbl { display: block; font-size: 19px; color: var(--text-2); margin-top: 8px; }
+  .slide.dark .stat .num { color: var(--sun); }
+  .slide.dark .stat .lbl { color: rgba(255,255,255,.85); }
+  .reading { font-size: 18px; color: var(--text-2); margin: 14px 0 0; }
+  .reading b { color: var(--ink); }
+  ul.list { margin: 0; padding-left: 26px; font-size: 21px; }
+  ul.list li { margin: 0 0 12px; }
+  ul.list li::marker { color: var(--rasp); }
+  .tag { display: inline-block; font: 800 14px "Open Sans", sans-serif; padding: 4px 12px; border-radius: 99px; background: var(--sun); color: var(--ink); }
+
+  /* Barres horizontales (graphiques simples en HTML) */
+  .bars { display: grid; gap: 14px; }
+  .bar { display: grid; grid-template-columns: 230px 1fr; align-items: center; gap: 14px; font-size: 19px; }
+  .bar .k { color: var(--text); font-weight: 700; text-align: right; }
+  .bar .track { position: relative; height: 40px; }
+  .bar .fill { height: 100%; border-radius: 0 12px 12px 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 12px;
+               color: #fff; font: 800 18px "Open Sans", sans-serif; min-width: 90px; }
+  .bar .fill.out { justify-content: flex-start; }
+  .chart-title { font: 800 21px "Open Sans", sans-serif; color: var(--ink); margin: 0 0 14px; }
+
+  /* Diapo titre */
+  .title-slide { justify-content: center; }
+  .title-slide .logo { width: 92px; height: 92px; margin-bottom: 18px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+  .title-slide h1 { font-size: 80px; font-weight: 800; margin: 0; letter-spacing: -.03em; line-height: 1; }
+  .title-slide h1 span { color: var(--rasp); }
+  .title-slide h1, .title-slide .tagline, .title-slide .who { max-width: 640px; position: relative; z-index: 1; }
+  .title-slide .tagline { font-size: 32px; margin: 14px 0 0; color: var(--sun); font-family: "Open Sans", sans-serif; font-weight: 700; }
+  .title-slide .who { font-size: 21px; margin-top: 40px; color: rgba(255,255,255,.88); }
+  .title-slide .photo { position: absolute; right: 64px; top: 140px; width: 400px; height: 400px; object-fit: cover; object-position: center top;
+                        border-radius: 40px 40px 40px 160px; border: 8px solid var(--sun); box-shadow: 0 18px 40px rgba(0,0,0,.4); }
+
+  /* Persona */
+  .persona { display: grid; grid-template-columns: 220px 1fr; gap: 30px; align-items: center; }
+  .avatar { width: 200px; height: 200px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; font-size: 100px; }
+  .quote { font: 700 27px/1.35 "Open Sans", sans-serif; color: var(--ink); margin: 0; }
+  .vp { font-size: 27px; line-height: 1.5; color: var(--text); }
+  .vp b { color: var(--rasp); }
+
+  /* Démo */
+  .demo { flex: 1; margin-bottom: 14px; border-radius: 22px; overflow: hidden; box-shadow: 0 10px 30px rgba(90,11,31,.25); position: relative; background: #fff; }
+  .demo iframe { width: 1600px; height: 860px; border: 0; transform: scale(.7); transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+
+  /* Tableau */
+  table { border-collapse: collapse; width: 100%; font-size: 18px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 2px solid var(--cream); vertical-align: top; }
+  th { color: var(--ink); background: var(--cream); font-family: "Open Sans", sans-serif; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .todo { color: var(--rasp); font-weight: 800; }
+
+  /* Notes de l'orateur (touche N) */
+  .notes { display: none; }
+  .notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: #fff8dd; color: #2b1a1e; font: 17px/1.5 Lato, sans-serif;
+                 padding: 14px 22px; border-top: 4px solid #dc2755; z-index: 10; display: none; }
+  body.show-notes .notes-panel { display: block; }
+  .help.hide { opacity: 0; } .help { transition: opacity .6s; } 
+  .help { position: fixed; left: 12px; bottom: 10px; color: rgba(255,255,255,.45); font: 13px Lato, sans-serif; z-index: 5; }
+  .nav { position: fixed; right: 12px; bottom: 10px; z-index: 6; display: flex; gap: 6px; }
+  .nav button { border: 0; background: rgba(255,255,255,.15); color: #fff; width: 38px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 16px; }
+  .nav button:hover { background: rgba(255,255,255,.3); }
+
+  /* Impression / export PDF : une diapo par page */
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { background: #fff; overflow: visible; height: auto; }
+    .deck { position: static; transform: none !important; width: 1280px; height: auto; }
+    .slide { position: relative; display: flex !important; width: 1280px; height: 720px; page-break-after: always; break-after: page; }
+    .help, .nav, .notes-panel { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+  .slide:has(.src) .content { margin-bottom: 22px; }   /* la source ne chevauche pas le contenu */
+  /* ---------- Frise et schémas d'écrans ---------- */
+  .timeline { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 40px; }
+  .timeline::before { content: ""; position: absolute; left: 6%; right: 6%; top: 34px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--sun), var(--orange), var(--rasp), var(--ink)); }
+  .step { position: relative; text-align: center; }
+  .step .dot { width: 74px; height: 74px; border-radius: 50%; margin: 0 auto 14px; display: grid; place-items: center; font: 800 24px "Open Sans", sans-serif; color: #fff; background: var(--rasp); border: 6px solid #fff; box-shadow: 0 6px 16px rgba(90,11,31,.25); position: relative; }
+  .step:nth-child(1) .dot { background: var(--sun); color: var(--ink); } .step:nth-child(2) .dot { background: var(--orange); }
+  .step:nth-child(4) .dot { background: var(--ink-2); } .step:nth-child(5) .dot { background: var(--ink); }
+  .step .date { font: 800 15px "Open Sans", sans-serif; color: var(--rasp); text-transform: uppercase; letter-spacing: .05em; }
+  .step h3 { margin: 4px 0 6px; font-size: 21px; color: var(--ink); }
+  .step p { margin: 0; font-size: 16.5px; color: var(--text-2); line-height: 1.4; }
+  .vtag { display: inline-flex; align-items: center; gap: 8px; font: 800 15px "Open Sans", sans-serif; background: var(--ink); color: #fff; border-radius: 99px; padding: 5px 14px; margin-bottom: 10px; }
+  .vtag i { font-style: normal; color: var(--sun); }
+  .head-row { display: flex; align-items: center; gap: 14px; }
+  .head-row .kicker { margin: 0; }
+  /* Fenêtre de navigateur schématique */
+  .browser { background: #fff; border-radius: 18px; box-shadow: 0 10px 28px rgba(90,11,31,.18); overflow: hidden; display: flex; flex-direction: column; }
+  .browser .bar-top { height: 28px; background: #f1e6c8; display: flex; align-items: center; gap: 6px; padding: 0 12px; flex: none; }
+  .browser .bar-top i { width: 10px; height: 10px; border-radius: 50%; background: #e2c98f; }
+  .browser .bar-top span { margin-left: 10px; font: 700 12px Lato, sans-serif; color: var(--muted); }
+  .browser .body { flex: 1; position: relative; padding: 14px; min-height: 0; }
+  .wf { background: var(--cream); border-radius: 10px; }
+  .wf.ink { background: var(--ink); } .wf.rasp { background: var(--rasp); } .wf.sun { background: var(--sun); } .wf.white { background: #fff; border: 2px solid var(--cream); }
+  .wf-label { font: 800 12px "Open Sans", sans-serif; color: var(--ink); }
+  .cap { font-size: 15px; color: var(--muted); margin: 8px 2px 0; text-align: center; }
+  .arrow { display: grid; place-items: center; font-size: 46px; color: var(--rasp); font-weight: 800; }
+  .quote-box { background: var(--ink); color: #fff; border-radius: 22px; padding: 18px 24px; font: 700 21px/1.4 "Open Sans", sans-serif; }
+  .quote-box small { display: block; font: 400 14px Lato, sans-serif; color: rgba(255,255,255,.7); margin-top: 6px; }
+  .mini-pill { display: inline-flex; align-items: center; gap: 4px; background: #fff; border-radius: 99px; padding: 2px 8px; font: 800 12px "Open Sans", sans-serif; color: var(--text); box-shadow: 0 2px 5px rgba(0,0,0,.2); position: absolute; }
+  .mini-pill b { width: 16px; height: 16px; border-radius: 50%; background: var(--teal); color: #fff; display: inline-grid; place-items: center; font-size: 10px; }
+  .mini-cluster { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font: 800 12px "Open Sans", sans-serif; box-shadow: 0 0 0 4px rgba(220,39,85,.35); }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .checks li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; font-size: 19.5px; align-items: start; }
+  .checks li::before { content: "✓"; width: 30px; height: 30px; border-radius: 50%; background: var(--rasp); color: #fff; display: grid; place-items: center; font: 800 16px "Open Sans", sans-serif; }
+  .checks.sun li::before { background: var(--sun); color: var(--ink); }
+  .checks li b { color: var(--ink); }
+  .slide.dark .checks li { color: rgba(255,255,255,.92); }
+  .slide.dark .checks li b { color: var(--sun); }
+  canvas.dots { width: 100%; height: 100%; display: block; }
+  .cmp td:first-child { font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .cmp td:nth-child(2) { color: var(--muted); }
+  .cmp td:nth-child(3) b { color: var(--rasp); }
+  /* ---------- Emplacements des captures d'écran ---------- */
+  .shot { flex: 1.35; min-width: 0; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 10px 28px rgba(90,11,31,.18); display: flex; align-items: center; justify-content: center; position: relative; }
+  .shot img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+  .shot .ph { position: absolute; inset: 14px; border: 4px dashed var(--rasp); border-radius: 16px; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; color: var(--ink); background: var(--page); padding: 20px; }
+  .shot.empty .ph { display: flex; } .shot.empty img { display: none; }
+  .ph .big { font-size: 54px; line-height: 1; }
+  .ph b { font: 800 22px "Open Sans", sans-serif; }
+  .ph code { font: 700 20px Consolas, monospace; background: #fff; padding: 4px 12px; border-radius: 8px; color: var(--rasp); }
+  .ph small { font-size: 15px; color: var(--text-2); max-width: 420px; }
+  .side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .course { background: var(--ink); color: #fff; border-radius: 18px; padding: 14px 18px; font-size: 17px; line-height: 1.4; }
+  .course b { color: var(--sun); display: block; font: 800 13px "Open Sans", sans-serif; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .checks li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; font-size: 19px; line-height: 1.35; }
+  .checks li::before { content: "✓"; width: 26px; height: 26px; border-radius: 50%; background: var(--rasp); color: #fff; display: grid; place-items: center; font: 800 14px "Open Sans", sans-serif; margin-top: 1px; }
+  .checks li b { color: var(--ink); }
+  .vtag { display: inline-flex; gap: 8px; font: 800 15px "Open Sans", sans-serif; background: var(--ink); color: #fff; border-radius: 99px; padding: 5px 14px; }
+  .vtag i { font-style: normal; color: var(--sun); }
+  .head-row { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .head-row .kicker { margin: 0; }
+  .slide:has(.src) .content { margin-bottom: 22px; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide dark title-slide">
+    <span class="sun s1"></span><span class="sun s2"></span><span class="sun s3"></span>
+    <img class="logo" src="logo.svg" alt="">
+    <h1>Ehpad<span>visor</span></h1>
+    <p class="tagline">La recherche d'EHPAD simple, claire et gratuite</p>
+    <p class="who">Clara Duguy · Laura Gendraud · Andréa Tuil · Imène Barra<br>
+      M2 MAE · Smart Data Marketing · IAE Clermont Auvergne<br>Oral du 5&nbsp;décembre&nbsp;2026</p>
+    <img class="photo" src="accueil.jpg" alt="Deux soignantes et deux résidentes dans un EHPAD">
+    <aside class="notes">Présenter le groupe et le projet en une phrase : un site, construit avec des données publiques, qui aide une famille à choisir un EHPAD pour un parent. Puis annoncer le plan : la question, les données, les 5 versions du site, ce qu'on a trouvé et ce que la donnée ne dit pas.</aside>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <p class="kicker">Le point de départ</p>
+    <h2>Une question de marché, un utilisateur précis</h2>
+    <div class="content">
+      <div class="col" style="display:flex;flex-direction:column;gap:18px">
+        <div class="card"><h3>Le marché</h3><p>Les EHPAD : code d'activité NAF 87.10A, <b>7 399 établissements</b>, 608 809 places, pour 7,4 millions de personnes de 75 ans et plus.</p></div>
+        <div class="card"><h3>Notre utilisatrice</h3><p>Sophie, 52 ans, doit trouver vite un EHPAD pour sa mère de 86 ans, sans savoir ce que la famille pourra payer.</p></div>
+        <div class="card"><h3>Sa question</h3><p>Quels EHPAD près de chez ma mère, de quelle qualité, et combien la famille paiera-t-elle ?</p></div>
+      </div>
+      <div class="col" style="flex:.75;display:flex;flex-direction:column;gap:18px;justify-content:center">
+        <div class="course"><b>Cours · CM 4</b>« Le grand public n'est pas un utilisateur. » Un persona précis, et la décision qu'il doit prendre.</div>
+        <div class="course"><b>Cours · CM 1</b>Avant de payer une étude : qu'est-ce que la donnée qui existe déjà permet de savoir ?</div>
+      </div>
+    </div>
+    <aside class="notes">Poser la question de marché et le persona. Sophie est fictive mais représentative (Pruitt et Grudin) : l'enfant aidant. Sa décision : choisir les EHPAD à appeler et visiter.</aside>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide cream">
+    <p class="kicker">Les données</p>
+    <h2>8 sources publiques, reliées par le numéro FINESS</h2>
+    <div class="content">
+      <div class="col" style="flex:1.2">
+        <table>
+          <thead><tr><th>Source</th><th>Ce qu'elle apporte</th></tr></thead>
+          <tbody>
+            <tr><td>FINESS, ministère de la Santé</td><td>Adresses, places, statut, gestionnaire</td></tr>
+            <tr><td>CNSA</td><td>Prix d'hébergement et tarifs dépendance</td></tr>
+            <tr><td>HAS</td><td>Note de qualité A, B, C, D</td></tr>
+            <tr><td>Annuaire officiel (CNSA), <b>collecté par nous</b></td><td>Personnel, infirmier de nuit, turnover : 7 383 EHPAD</td></tr>
+            <tr><td>CNSA et INSEE</td><td>Dépendance et population, par département</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="col" style="display:flex;flex-direction:column;gap:18px">
+        <div class="course"><b>Cours · CM 2</b>D'où vient une donnée, comment on la croise : une clé commune (le numéro FINESS), et on agrège au département avant de joindre la population.</div>
+        <div class="card" style="background:#fff"><h3>Complétude</h3><p>Prix : 93 % des EHPAD · personnel : 88 % · note HAS : 68 %.</p></div>
+      </div>
+    </div>
+    <p class="src">Sources : data.gouv.fr, pour-les-personnes-agees.gouv.fr, HAS, INSEE · Licence Ouverte</p>
+    <aside class="notes">Point fort : les indicateurs de personnel ne sont pas téléchargeables en un fichier ; nous les avons collectés fiche par fiche (7 383 EHPAD). Un EHPAD sur trois n'a pas encore de note HAS.</aside>
+  </section>
+
+  <!-- 4 : V1 -->
+  <section class="slide">
+    <div class="head-row"><span class="vtag">V1 <i>16 octobre</i></span><p class="kicker">Une carte</p></div>
+    <h2>Version 1 : tous les EHPAD de France sur une carte</h2>
+    <div class="content">
+      <div class="shot" data-shot="captures/v1.png"></div>
+      <div class="side">
+        <ul class="checks">
+          <li><span>Les <b>7 399 EHPAD</b> placés sur une carte</span></li>
+          <li><span>Ajout des <b>places</b>, des <b>prix</b> et du <b>statut</b></span></li>
+          <li><span>Code publié sur <b>GitHub</b></span></li>
+        </ul>
+        <div class="course"><b>Ce qu'on a appris</b>Les places disponibles, la donnée la plus attendue, n'existent pas en données publiques.</div>
+      </div>
+    </div>
+    <aside class="notes">V1 : en une séance, une carte nationale. Première limite : pas de places libres en open data.</aside>
+  </section>
+
+  <!-- 5 : V2 -->
+  <section class="slide cream">
+    <div class="head-row"><span class="vtag">V2 <i>22-23 octobre</i></span><p class="kicker">Des données et des statistiques</p></div>
+    <h2>Version 2 : plus de données, et une page de statistiques</h2>
+    <div class="content">
+      <div class="shot" data-shot="captures/v2.png"></div>
+      <div class="side">
+        <ul class="checks">
+          <li><span><b>Personnel</b> collecté EHPAD par EHPAD</span></li>
+          <li><span><b>12 tests</b> et une régression sur la page Statistiques</span></li>
+          <li><span>Filtre de <b>budget</b> minimum et maximum</span></li>
+        </ul>
+        <div class="course"><b>Cours · CM 2</b>Décrire, tester, expliquer : le test choisi selon le type de variables, la p-value et la taille d'effet.</div>
+      </div>
+    </div>
+    <aside class="notes">V2 : on choisit l'utilisateur (un enfant pour son parent) et on enrichit les données. Limite : un site riche mais pensé comme un outil d'analyste.</aside>
+  </section>
+
+  <!-- 6 : V3 -->
+  <section class="slide">
+    <div class="head-row"><span class="vtag">V3 <i>29 octobre</i></span><p class="kicker">Penser utilisateur</p></div>
+    <h2>Version 3 : un nom, une page d'accueil, une carte lisible</h2>
+    <div class="content">
+      <div class="shot" data-shot="captures/v3.png"></div>
+      <div class="side">
+        <ul class="checks">
+          <li><span>Le site devient <b>Ehpadvisor</b> : logo, couleurs, photo</span></li>
+          <li><span>Une <b>proposition de valeur</b> dès l'accueil</span></li>
+          <li><span><b>Prix et note HAS</b> sur la carte, fiches plus claires</span></li>
+        </ul>
+        <div class="course"><b>Cours · CM 4</b>« Ne me faites pas réfléchir » (Krug) : une page d'arrivée dit ce que fait l'outil, pour qui, et propose une seule action.</div>
+      </div>
+    </div>
+    <aside class="notes">V3 : le déclic du CM 4. Notre constat : « notre site manque de simplicité et de vie ».</aside>
+  </section>
+
+  <!-- 7 : V4 -->
+  <section class="slide cream">
+    <div class="head-row"><span class="vtag">V4 <i>5 novembre</i></span><p class="kicker">Le reste à charge</p></div>
+    <h2>Version 4 : afficher ce que la famille paiera vraiment</h2>
+    <div class="content">
+      <div class="shot" data-shot="captures/v4.png"></div>
+      <div class="side">
+        <ul class="checks">
+          <li><span>Accueil <b>guidé</b> : d'abord où, ensuite les revenus</span></li>
+          <li><span><b>Reste à charge</b> = prix − 90 % des revenus du résident (CASF, art. L132-3)</span></li>
+          <li><span>Des <b>bulles</b> sur la carte, puis le prix de chaque EHPAD au zoom</span></li>
+        </ul>
+        <div class="course"><b>Cours · CM 4</b>La valeur perçue (Zeithaml) : ce que l'utilisateur reçoit au regard de ce qu'il donne, temps et effort compris.</div>
+      </div>
+    </div>
+    <aside class="notes">V4 : exemple : 2 409 € − 90 % × 1 500 € = 1 059 € à payer par la famille. C'est notre principale valeur ajoutée face à l'annuaire officiel.</aside>
+  </section>
+
+  <!-- 8 : V5 -->
+  <section class="slide">
+    <div class="head-row"><span class="vtag">V5 <i>28 novembre</i></span><p class="kicker">En ligne et testé</p></div>
+    <h2>Version 5 : une question par écran, en ligne et mesurée</h2>
+    <div class="content">
+      <div class="shot" data-shot="captures/v5.png"></div>
+      <div class="side">
+        <ul class="checks">
+          <li><span>Site publié sur <b>GitHub Pages</b></span></li>
+          <li><span>Nouvel accueil : <b>une question par écran</b></span></li>
+          <li><span>Statistiques réécrites pour les familles, page <b>RGPD</b></span></li>
+        </ul>
+        <div class="course"><b>Cours · CM 4</b>Faire tester par d'autres et mesurer l'audience : test A/B et mesure sans cookie (GoatCounter).</div>
+      </div>
+    </div>
+    <p class="src">Le site : mimi0706.github.io/Marketing</p>
+    <aside class="notes">V5 : le site final. Montrer éventuellement le site en direct.</aside>
+  </section>
+
+  <!-- 9 : chiffres -->
+  <section class="slide cream">
+    <p class="kicker">Ce que disent les chiffres</p>
+    <h2>Le prix dépend surtout du statut, pas de la qualité</h2>
+    <div class="content">
+      <div class="col" style="display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:start">
+        <div class="card stat" style="background:#fff"><span class="num">2 370 €</span><span class="lbl">prix typique par mois, avant les aides</span></div>
+        <div class="card stat" style="background:#fff"><span class="num">+38 %</span><span class="lbl">pour le privé commercial, à département et taille égaux</span></div>
+        <div class="card stat" style="background:#fff"><span class="num">2 200 €</span><span class="lbl">dans le public, que l'EHPAD soit noté A ou D : le prix typique est le même</span></div>
+        <div class="card stat" style="background:#fff"><span class="num">26 %</span><span class="lbl">des EHPAD publics ont un infirmier la nuit, contre 17 % des privés commerciaux</span></div>
+      </div>
+      <div class="col" style="flex:.6;display:flex;flex-direction:column;justify-content:center">
+        <div class="course"><b>Cours · CM 2 et CM 4</b>Le titre d'un graphique donne la réponse, en euros. Les p-values restent dans une page méthode à part.</div>
+      </div>
+    </div>
+    <p class="src">Tests : Kruskal-Wallis, Mann-Whitney, Khi², régression avec effets fixes département · page « méthode » du site</p>
+    <aside class="notes">Médiane plutôt que moyenne (prix asymétriques). L'écart public / privé commercial est de +47 % brut, +38 % toutes choses égales par ailleurs. Le prix finance surtout le logement : les soins sont payés par l'Assurance maladie.</aside>
+  </section>
+
+  <!-- 10 : test A/B -->
+  <section class="slide">
+    <p class="kicker">Le test A/B</p>
+    <h2>La version C fait chercher 69&nbsp;% des visiteurs, la B 52&nbsp;%</h2>
+    <div class="content">
+      <div class="col">
+        <div class="bars">
+          <div class="bar" style="grid-template-columns:200px 1fr"><span class="k">B · formulaire guidé</span><span class="track"><span class="fill" style="width:52%;background:var(--orange)">52 % · 23 / 44</span></span></div>
+          <div class="bar" style="grid-template-columns:200px 1fr"><span class="k">C · une question par écran</span><span class="track"><span class="fill" style="width:69%;background:var(--rasp)">69 % · 25 / 36</span></span></div>
+        </div>
+        <ul class="checks" style="margin-top:28px">
+          <li><span><b>Pas encore prouvé</b> : test exact de Fisher, p = 0,17. Il faudrait environ 130 testeurs par version.</span></li>
+          <li><span><b>Pas plus long</b> : 65 % des clics en moins d'une minute en C, 61 % en B.</span></li>
+          <li><span>Dans la C, <b>10 visiteurs sur 36 partent avant la 1re question</b> ; ensuite, presque tous vont au bout.</span></li>
+        </ul>
+      </div>
+      <div class="col" style="flex:.6;display:flex;flex-direction:column;justify-content:center;gap:18px">
+        <div class="course"><b>Cours · CM 4</b>Mesurer plutôt que deviner : un test A/B compare deux versions auprès de vrais utilisateurs.</div>
+        <div class="card"><h3>Notre décision</h3><p>Garder la version C et retravailler son premier écran.</p></div>
+      </div>
+    </div>
+    <p class="src">Source : GoatCounter, 26 novembre – 3 décembre 2026, 80 visiteurs de notre entourage, 82 % sur téléphone</p>
+    <aside class="notes">Conversion = clics ÷ visiteurs. Écart de 17 points, intervalle de confiance de −4 à +38 points : test pilote, tendance favorable à C.</aside>
+  </section>
+
+  <!-- 11 : limites -->
+  <section class="slide cream">
+    <p class="kicker">Ce que la donnée ne dit pas</p>
+    <h2>Les limites, et l'étude qu'il faudrait payer</h2>
+    <div class="content">
+      <div class="col">
+        <table>
+          <thead><tr><th>La donnée publique ne dit pas…</th><th>L'étude à payer pour le savoir</th></tr></thead>
+          <tbody>
+            <tr><td><b>Les places libres</b></td><td>Partenariat avec ViaTrajectoire ou enquête téléphonique auprès des EHPAD</td></tr>
+            <tr><td><b>Le vrai prix payé</b> (suppléments, aides perçues)</td><td>Enquête auprès des familles de résidents</td></tr>
+            <tr><td><b>Le ressenti</b> des résidents et des familles</td><td>Enquête de satisfaction, entretiens</td></tr>
+            <tr><td><b>La fiabilité</b> des chiffres déclarés par les EHPAD</td><td>Contrôle sur un échantillon d'établissements</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <aside class="notes">Ce qu'une donnée qu'on n'a pas produite autorise à affirmer, suggère, ou interdit de dire. Priorité : les places libres.</aside>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide dark">
+    <span class="sun s1"></span><span class="sun s2"></span><span class="sun s3"></span>
+    <p class="kicker">À retenir</p>
+    <h2 style="font-size:44px">D'une carte de points à un service qui aide à choisir</h2>
+    <div class="content" style="flex-direction:column;justify-content:center;gap:22px">
+      <div class="grid3">
+        <div class="stat"><span class="num">≈ 1 000 €</span><span class="lbl">ce que paie en général la famille d'une résidente à 1 500 € de revenus</span></div>
+        <div class="stat"><span class="num">5</span><span class="lbl">versions en 6 semaines, chacune guidée par un cours</span></div>
+        <div class="stat"><span class="num">69 %</span><span class="lbl">des visiteurs lancent une recherche avec la version C</span></div>
+      </div>
+      <p class="lead" style="font-size:24px;margin-top:16px">Le site : <b style="color:var(--sun)">mimi0706.github.io/Marketing</b> · Merci ! Place à vos questions.</p>
+    </div>
+    <aside class="notes">Reprendre les trois messages, puis questions : chaque membre répond sur sa partie.</aside>
+  </section>
+
+</div>
+
+<div class="notes-panel" id="notes-panel" aria-live="polite"></div>
+<div class="help">← → pour avancer · F plein écran · N notes de l'orateur</div>
+<div class="nav"><button type="button" id="prev" aria-label="Diapo précédente">←</button><button type="button" id="next" aria-label="Diapo suivante">→</button></div>
+
+<script>
+"use strict";
+// Captures d'écran : chaque emplacement charge le fichier indiqué ; s'il n'existe pas encore, un cadre explique quoi faire.
+document.querySelectorAll(".shot").forEach(box => {
+  const file = box.dataset.shot;
+  box.innerHTML = `<img alt="Capture d'écran : ${file}"><div class="ph"><span class="big">🖼️</span><b>Votre capture d'écran ici</b>
+    <code>${file}</code><small>Enregistrez l'image sous ce nom, dans le dossier « captures » à côté de ce fichier, puis rechargez la page.</small></div>`;
+  const img = box.querySelector("img");
+  box.classList.add("empty");
+  img.onload = () => box.classList.remove("empty");
+  img.onerror = () => box.classList.add("empty");
+  img.src = file;
+});
+const slides = [...document.querySelectorAll(".slide")];
+const deck = document.getElementById("deck");
+let cur = 0;
+slides.forEach((s, i) => { const p = document.createElement("span"); p.className = "pager"; p.textContent = `${i + 1} / ${slides.length}`; s.append(p); });
+function fit() { const k = Math.min(innerWidth / 1280, innerHeight / 720); deck.style.transform = `translate(-50%, -50%) scale(${k})`; }
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, j) => s.classList.toggle("on", j === cur));
+  document.getElementById("notes-panel").textContent = slides[cur].querySelector(".notes")?.textContent.trim() || "";
+  history.replaceState(null, "", `#${cur + 1}`);
+}
+addEventListener("resize", fit);
+addEventListener("keydown", ev => {
+  if (["ArrowRight", "PageDown", " "].includes(ev.key)) { ev.preventDefault(); show(cur + 1); }
+  else if (["ArrowLeft", "PageUp"].includes(ev.key)) { ev.preventDefault(); show(cur - 1); }
+  else if (ev.key === "Home") show(0);
+  else if (ev.key === "End") show(slides.length - 1);
+  else if (ev.key === "f" || ev.key === "F") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+  else if (ev.key === "n" || ev.key === "N") document.body.classList.toggle("show-notes");
+});
+document.getElementById("prev").addEventListener("click", () => show(cur - 1));
+document.getElementById("next").addEventListener("click", () => show(cur + 1));
+setTimeout(() => document.querySelector(".help").classList.add("hide"), 6000);
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
