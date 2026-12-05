@@ -858,7 +858,7 @@ function renderList() {
       <h3>${esc(e.nom)}</h3>
       <div class="where">${e.dist != null ? `<span class="dist">à ${fmtKm(e.dist)}</span> · ` : ""}${esc(e.ville)}${e.st ? ` · ${STATUTS[e.st]}` : ""}</div>
       <div class="facts">
-        ${e.mois != null ? `<span class="price-big">${rac() ? `<span class="rac-tag">Reste à charge</span>` : ""}${eur(e.mois)}<small> /mois</small></span>` : `<span class="badge">Prix non communiqué</span>`}
+        ${e.mois != null ? `<span class="price-big">${rac() ? `<span class="rac-tag">Reste à charge</span>` : ""}${eur(e.mois)}<small> /mois</small></span>` : `<span class="badge">Prix non déclaré</span>`}
         ${lvlBadge(e.q)}
         ${e.p ? `<span>${e.p} places</span>` : ""}
       </div>
@@ -897,7 +897,8 @@ function versus(v, avg, higherIsBetter) {
   const better = higherIsBetter ? v > avg * 1.05 : v < avg * 0.95, worse = higherIsBetter ? v < avg * 0.95 : v > avg * 1.05;
   return `<span class="cmp ${better ? "good" : worse ? "bad" : ""}">${better ? "▲ mieux" : worse ? "▼ moins bien" : "≈ dans la moyenne"}${better || worse ? " que la moyenne" : ""} (${pct(avg)})</span>`;
 }
-const row = (label, v, cls = "") => v != null ? `<tr class="${cls}"><td>${label}</td><td>${eur(v, 2)}</td></tr>` : "";
+const NR = `<span class="note">Non renseigné</span>`;   // donnée manquante dans une fiche
+const row = (label, v, cls = "") => `<tr class="${cls}"><td>${label}</td><td>${v != null ? eur(v, 2) : NR}</td></tr>`;
 
 // Onglets de la fiche, dans l'ordre d'affichage
 const TABS = [["qualite", "Qualité"], ["prix", "Prix détaillés"], ["soins", "Unités spécifiques et soins"], ["personnel", "Personnel"],
@@ -914,7 +915,7 @@ const ICON = {
 function detailHtml(e) {
   const q = encodeURIComponent(`${e.n}, ${e.a}, ${e.v}`);
   const i = e.i ? { ...e.i, enc: okRate(e.i.enc), rot: okRate(e.i.rot), abs: okRate(e.i.abs) } : null;
-  const nt = `<span class="note">non transmis</span>`;
+  const nt = NR;
   const yn = v => v == null ? nt : v ? `<span class="yes">Oui</span>` : `<span class="no">Non</span>`;
   const g = e.g || [];
   const gmp = (window.GMP_DEP || {})[e.d], nat = window.GMP_MOYEN;
@@ -932,7 +933,7 @@ function detailHtml(e) {
       <p class="note">Échelle de A (meilleur) à D. <a href="https://www.has-sante.fr/fiche-essms/${e.id}" target="_blank" rel="noopener">Lire la fiche et le rapport HAS</a></p>`
       : `<p class="note" style="margin:0">Pas encore d'évaluation publiée. Les EHPAD sont évalués tous les 5 ans ; demandez à l'établissement la date de sa prochaine évaluation.</p>`,
 
-    prix: e.ref == null ? `<p class="note" style="margin:0">Prix non communiqués à la CNSA.</p>` : `
+    prix: e.ref == null ? `<p class="note" style="margin:0"><b>Non renseigné</b> : cet EHPAD n'a pas déclaré ses prix à la CNSA.</p>` : `
       <table class="kv">
         ${row("Chambre seule, par jour", e.pc)}${row("Chambre double, par jour", e.pd)}${row("Tarif aide sociale, par jour", e.pa)}${row("Hébergement temporaire, par jour", e.tc)}
         ${g[2] != null ? `<tr class="sub"><td colspan="2"><b>Tarif dépendance par jour</b>, selon le GIR ${tip("Le GIR mesure la perte d'autonomie, de 1 (très dépendant) à 6 (autonome). Pour les GIR 1 à 4, l'APA du département paie une partie de ce tarif.")}</td></tr>` : ""}
@@ -959,7 +960,7 @@ function detailHtml(e) {
           .map(x => `<tr><td>${x}</td><td>${yn(has(x))}</td></tr>`).join("")}
       </table>
       <p class="note">Données ${i.an || ""} déclarées par l'établissement (annuaire officiel).</p>`
-      : `<p class="note" style="margin:0">Informations non publiées pour cet établissement.</p>`,
+      : `<p class="note" style="margin:0"><b>Non renseigné</b> : informations non publiées pour cet établissement.</p>`,
 
     personnel: i ? `
       <table class="kv">
@@ -969,15 +970,15 @@ function detailHtml(e) {
         <tr><td>Absentéisme ${tip("Part des jours de travail perdus pour absence (hors congés et formation). Plus c'est bas, mieux c'est.")}</td><td>${i.abs != null ? `${pct(i.abs)}${versus(i.abs, i.absM ?? AVG.absM, false)}` : nt}</td></tr>
       </table>
       <p class="note">Données ${i.an || ""} déclarées par l'établissement (annuaire officiel). Le personnel hôtelier et administratif n'est pas compté.</p>`
-      : `<p class="note" style="margin:0">Indicateurs de personnel non publiés pour cet établissement.</p>`,
+      : `<p class="note" style="margin:0"><b>Non renseigné</b> : indicateurs de personnel non publiés pour cet établissement.</p>`,
 
     places: `
       <table class="kv">
-        <tr><td>Hébergement permanent</td><td>${e.p ?? "–"} places</td></tr>
-        <tr><td>Hébergement temporaire</td><td>${e.tp ?? "–"} places</td></tr>
-        <tr><td>Accueil de jour</td><td>${e.aj ?? "–"} places</td></tr>
-        ${i?.cs != null ? `<tr><td>Chambres</td><td>${i.cs} seules${i.cd ? `, ${i.cd} doubles` : ""}</td></tr>` : ""}
-        ${i?.ash != null ? `<tr><td>Places habilitées à l'aide sociale</td><td>${i.ash}</td></tr>` : ""}
+        <tr><td>Hébergement permanent</td><td>${e.p != null ? `${e.p} places` : NR}</td></tr>
+        <tr><td>Hébergement temporaire</td><td>${e.tp != null ? `${e.tp} places` : NR}</td></tr>
+        <tr><td>Accueil de jour</td><td>${e.aj != null ? `${e.aj} places` : NR}</td></tr>
+        <tr><td>Chambres</td><td>${i?.cs != null ? `${i.cs} seules${i.cd ? `, ${i.cd} doubles` : ""}` : NR}</td></tr>
+        <tr><td>Places habilitées à l'aide sociale</td><td>${i?.ash != null ? i.ash : NR}</td></tr>
       </table>
       <p class="note">Il s'agit de la capacité totale, pas des places libres. Pour connaître les disponibilités et déposer une demande : contactez l'EHPAD ou passez par
         <a href="https://trajectoire.sante-ra.fr/" target="_blank" rel="noopener">ViaTrajectoire</a>.</p>`,
@@ -1006,11 +1007,11 @@ function detailHtml(e) {
           ? `<div class="kpi rac-kpi"><div class="k">Reste à charge famille ${tip("Ce que la famille paie chaque mois : prix de l'EHPAD moins 90 % des revenus du résident, la part que la loi lui demande de consacrer à son hébergement (il garde au moins 10 %).")}</div>
           <div class="v">${eur(e.mois)}<span class="note" style="margin:0">/mois</span></div><div class="s">prix complet : ${eur(e.prix)}/mois</div></div>`
           : `<div class="kpi"><div class="k">Prix estimé ${tip("Chambre seule : prix d'hébergement + tarif dépendance GIR 5-6 (payé par tous), sur 30 jours. Les aides (APA, APL, aide sociale) peuvent réduire ce montant.")}</div>
-          <div class="v">${e.prix != null ? `${eur(e.prix)}<span class="note" style="margin:0">/mois</span>` : "–"}</div><div class="s">${e.prix != null ? "chambre seule, dépendance comprise" : "prix non communiqué"}</div></div>`}
+          <div class="v">${e.prix != null ? `${eur(e.prix)}<span class="note" style="margin:0">/mois</span>` : `<span class="v-txt">Non renseigné</span>`}</div><div class="s">${e.prix != null ? "chambre seule, dépendance comprise" : "prix non déclaré à la CNSA"}</div></div>`}
         <div class="kpi"><div class="k">Évaluation HAS ${tip("Évaluation de la Haute Autorité de santé, tous les 5 ans : A = démarche qualité avancée, B = structurée, C = partielle, D = insuffisante.")}</div>
-          <div class="v">${e.q ? `<span class="lvl lvl-${e.q}">${e.q}</span>` : "–"}</div><div class="s">${e.q ? NIVEAUX[e.q] : "Pas encore évalué"}</div></div>
-        <div class="kpi"><div class="k">Statut</div><div class="v v-txt">${e.st ? STATUTS[e.st] : "–"}</div><div class="s">${e.gn ? `géré par ${esc(nice(e.gn))}` : ""}</div></div>
-        <div class="kpi"><div class="k">Capacité</div><div class="v">${e.p ?? "–"}<span class="note" style="margin:0">places</span></div><div class="s">${extraPlaces || "capacité totale, pas les places libres"}</div></div>
+          <div class="v">${e.q ? `<span class="lvl lvl-${e.q}">${e.q}</span>` : `<span class="v-txt">Non renseigné</span>`}</div><div class="s">${e.q ? NIVEAUX[e.q] : "Pas encore évalué"}</div></div>
+        <div class="kpi"><div class="k">Statut</div><div class="v v-txt">${e.st ? STATUTS[e.st] : "Non renseigné"}</div><div class="s">${e.gn ? `géré par ${esc(nice(e.gn))}` : ""}</div></div>
+        <div class="kpi"><div class="k">Capacité</div><div class="v">${e.p != null ? `${e.p}<span class="note" style="margin:0">places</span>` : `<span class="v-txt">Non renseigné</span>`}</div><div class="s">${extraPlaces || "capacité totale, pas les places libres"}</div></div>
       </div>
       ${e.prix == null ? "" : rac() ? `<div class="rac-note"><b>Reste à charge à payer par la famille : ${eur(e.mois)} par mois</b>
         <table class="rac-calc"><tr><td>Prix de l'EHPAD (chambre seule, dépendance comprise)</td><td>${eur(e.prix)}</td></tr>
@@ -1099,10 +1100,10 @@ function renderCompare() {
   const rows = [
     ["Ville", e => esc(e.ville)],
     ...(state.center ? [[`Distance de ${esc(state.center.nom)}`, e => fmtKm(Commune.distanceKm(state.center.lat, state.center.lon, e.la, e.lo)), e => Commune.distanceKm(state.center.lat, state.center.lon, e.la, e.lo), "min"]] : []),
-    ["Statut", e => e.st ? STATUTS[e.st] : "–"],
-    ...(rac() ? [["Reste à charge famille / mois", e => e.mois != null ? eur(e.mois) : "–", e => e.mois, "min"]] : []),
-    ["Prix estimé / mois", e => e.prix != null ? eur(e.prix) : "–", e => e.prix, "min"],
-    ["Chambre seule / jour", e => e.pc != null ? eur(e.pc, 2) : "–", e => e.pc, "min"],
+    ["Statut", e => e.st ? STATUTS[e.st] : "Non renseigné"],
+    ...(rac() ? [["Reste à charge famille / mois", e => e.mois != null ? eur(e.mois) : "Non renseigné", e => e.mois, "min"]] : []),
+    ["Prix estimé / mois", e => e.prix != null ? eur(e.prix) : "Non renseigné", e => e.prix, "min"],
+    ["Chambre seule / jour", e => e.pc != null ? eur(e.pc, 2) : "Non renseigné", e => e.pc, "min"],
     ["Note HAS", e => e.q ? `<span class="lvl lvl-${e.q}">${e.q}</span> ${NIVEAUX[e.q]}` : "Pas encore évalué", e => e.q ? "ABCD".indexOf(e.q) : null, "min"],
   ];
   const best = (get, dir) => {
@@ -1259,7 +1260,7 @@ function renderPills() {
       if (single) {
         el.dataset.id = e0.id;
         el.className = `pill pill-in${e0.mois != null ? "" : " na"}${e0.q ? "" : " noq"}`;
-        el.innerHTML = `${e0.mois != null ? shortEur(e0.mois) : "Prix ?"}${e0.q ? `<span class="lvl lvl-${e0.q}">${e0.q}</span>` : ""}`;
+        el.innerHTML = `${e0.mois != null ? shortEur(e0.mois) : "Prix non déclaré"}${e0.q ? `<span class="lvl lvl-${e0.q}">${e0.q}</span>` : ""}`;
       } else el.className = "pill cluster pill-in";
       box.append(el);
     }
@@ -1289,7 +1290,7 @@ function zoomOnCluster(g) {
 function showClusterTip(ev, g) {
   const p = g.items.map(v => v.e.mois).filter(v => v != null);
   const lo = Math.min(...p), hi = Math.max(...p);
-  placeTip(ev, `<b>${nf(g.items.length)} EHPAD dans ce secteur</b>${p.length ? `${rac() ? "Reste à charge" : "Prix"} : ${lo === hi ? eur(lo) : `de ${eur(lo)} à ${eur(hi)}`} /mois` : "Prix non communiqués"}
+  placeTip(ev, `<b>${nf(g.items.length)} EHPAD dans ce secteur</b>${p.length ? `${rac() ? "Reste à charge" : "Prix"} : ${lo === hi ? eur(lo) : `de ${eur(lo)} à ${eur(hi)}`} /mois` : "Prix non déclarés"}
     <div class="note" style="margin-top:4px">Cliquez pour zoomer et voir le prix de chacun</div>`);
 }
 $("pills").addEventListener("click", ev => {
@@ -1357,7 +1358,7 @@ function placeTip(ev, html) {
 }
 function hideTip() { tooltip.style.opacity = 0; }
 function showPtTip(ev, e) {
-  placeTip(ev, `<b>${esc(e.nom)}</b>${esc(e.ville)}<br>${e.mois != null ? (rac() ? `Reste à charge ≈ ${eur(e.mois)} /mois` : `≈ ${eur(e.mois)} /mois`) : "Prix non communiqué"}${e.q ? ` · note ${e.q}` : ""}${e.st ? ` · ${STATUTS[e.st]}` : ""}
+  placeTip(ev, `<b>${esc(e.nom)}</b>${esc(e.ville)}<br>${e.mois != null ? (rac() ? `Reste à charge ≈ ${eur(e.mois)} /mois` : `≈ ${eur(e.mois)} /mois`) : "Prix non déclaré"}${e.q ? ` · note ${e.q}` : ""}${e.st ? ` · ${STATUTS[e.st]}` : ""}
     <div class="note" style="margin-top:4px">Cliquez pour ouvrir la fiche</div>`);
 }
 const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
